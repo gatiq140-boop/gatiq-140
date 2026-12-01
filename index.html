@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GATIQ-140 Stock & Device Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3f5fa; --panel:#20263a; --card:#ffffff; --line:#e6eaf3;
+    --text:#2b3245; --muted:#7a8499; --accent:#f97316; --accent2:#16b57e; --accent3:#f59e0b; --danger:#ef4444;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  body{font-family:"Poppins","Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+  body.locked aside, body.locked main{display:none}
+
+  /* Login */
+  #login-screen{position:fixed;inset:0;z-index:100;display:none;overflow:auto;background:radial-gradient(circle at 12% 12%,#1e3a8a 0,transparent 45%),radial-gradient(circle at 92% 95%,#0e7490 0,transparent 42%),#0f172a;color:#e6ecf8}
+  body.locked #login-screen{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"img img" "title login" "dash login" "foot foot";grid-template-rows:auto auto 1fr auto;align-items:start;gap:18px 56px;padding:10px 5vw 14px}
+  .lg-hero{display:contents}
+  #login-screen .lg-img{grid-area:img;justify-self:start;width:230px;margin:44px 0 6px 44px;position:relative}
+  .lg-img::before{content:"";position:absolute;left:50%;top:52%;width:120%;height:90%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(56,189,248,.28),transparent 72%);z-index:0}
+  .lg-img img{position:relative;z-index:1;display:block;width:100%;height:auto;filter:drop-shadow(0 18px 28px rgba(0,0,0,.5));animation:lgFloat 5s ease-in-out infinite}
+  @keyframes lgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  .lg-ring{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+  .lg-ring.r1{width:112%;aspect-ratio:1;border:1px dashed rgba(56,189,248,.28);animation:spin 40s linear infinite}
+  .lg-ring.r2{width:136%;aspect-ratio:1;border:1px solid rgba(99,102,241,.16);animation:spin 70s linear infinite reverse}
+  @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+  .lg-pin{z-index:2;position:absolute;top:8px;right:4px;width:44px;height:44px;border-radius:50%;background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.5);display:grid;place-items:center;font-size:20px}
+  .lg-glass{position:absolute;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:14px;font-size:13px;font-weight:700;color:#fff;background:rgba(15,23,42,.62);border:1px solid rgba(148,163,184,.3);backdrop-filter:blur(8px);white-space:nowrap}
+  .lg-4g{right:-10px;top:44%;border-color:rgba(34,197,94,.55)}
+  .lg-4g b{font-size:18px;letter-spacing:1px;background:linear-gradient(90deg,#38bdf8,#22c55e);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lg-4g small{display:block;font-size:9.5px;font-weight:500;color:#8fa0c2}
+  .sig{display:flex;align-items:flex-end;gap:2px;height:18px}
+  .sig i{display:block;width:4px;border-radius:2px;background:#22c55e}
+  .sig i:nth-child(1){height:5px}.sig i:nth-child(2){height:9px}.sig i:nth-child(3){height:13px}.sig i:nth-child(4){height:18px}
+  .lg-online{left:-6px;bottom:14%;font-weight:600;font-size:12px}
+  #login-screen .lg-title{grid-area:title;align-self:end;text-align:left}
+  .lg-title h2{font-size:36px;font-style:italic;letter-spacing:3px;background:linear-gradient(90deg,#fff,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lg-title h2 .g4{display:inline-block;margin-left:10px;padding:2px 12px;border-radius:10px;font-size:.6em;letter-spacing:2px;font-style:normal;vertical-align:middle;color:#04202e;-webkit-text-fill-color:#04202e;background:linear-gradient(135deg,#38bdf8,#22c55e)}
+  .lg-title p{color:#8fa0c2;font-size:15px;margin-top:6px}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .chips span{padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid #243455;font-size:13px;color:#e6ecf8}
+  .chips span.g{border-color:rgba(34,197,94,.55);background:rgba(34,197,94,.1);color:#86efac;font-weight:700}
+  #login-screen .lg-dash-mock{grid-area:dash;margin-top:6px;justify-self:start;align-self:start;perspective:1300px;width:100%;max-width:430px}
+  .dm-frame{background:linear-gradient(160deg,#16223d,#0b1324);border:1px solid rgba(148,163,184,.22);border-radius:18px;padding:18px 18px 14px;box-shadow:0 35px 70px -20px rgba(2,6,23,.65);transform:rotateX(14deg) rotateY(-17deg);animation:dmFloat 6s ease-in-out infinite}
+  @keyframes dmFloat{0%,100%{transform:rotateX(14deg) rotateY(-17deg) translateY(0)}50%{transform:rotateX(11deg) rotateY(-14deg) translateY(-12px)}}
+  .dm-top{display:flex;align-items:center;gap:6px;margin-bottom:14px}
+  .dm-dot{width:9px;height:9px;border-radius:50%}.dm-dot.r{background:#ef4444}.dm-dot.y{background:#f59e0b}.dm-dot.g{background:#22c55e}
+  .dm-title{margin-left:8px;font-size:11px;color:#8fa0c2}
+  .dm-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .dm-card{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-top:3px solid var(--c);border-radius:10px;padding:10px 8px}
+  .dm-card small{display:block;color:#8fa0c2;font-size:9.5px;margin-bottom:5px}
+  .dm-card b{font-size:18px;color:#fff}
+  .dm-chart{display:flex;align-items:flex-end;gap:6px;height:64px}
+  .dm-chart span{flex:1;background:linear-gradient(180deg,#38bdf8,#6366f1);border-radius:5px 5px 0 0;height:var(--h)}
+  .dm-foot{margin-top:12px;display:flex;justify-content:space-between;font-size:10.5px;color:#8fa0c2}
+  .dm-foot b{color:#22c55e}
+  #login-screen .login-card{grid-area:login;justify-self:end;align-self:center;width:100%;max-width:400px;background:rgba(22,34,61,.92);border:1px solid #243455;border-radius:20px;padding:34px 30px;box-shadow:0 20px 60px rgba(0,0,0,.45);text-align:center}
+  .login-card .logo{width:60px;height:60px;border-radius:16px;margin:0 auto 14px;font-size:28px;background:linear-gradient(135deg,#38bdf8,#6366f1);display:grid;place-items:center;font-weight:700;color:#fff}
+  .login-card h1{font-size:20px;color:#fff}.login-card p{color:#8fa0c2;font-size:13px;margin:4px 0 22px}
+  .login-card form{display:grid;grid-template-columns:1fr;gap:12px;text-align:left}
+  .login-card input{background:#0f172a;border:1px solid #243455;color:#fff}
+  .lg-foot{grid-area:foot;text-align:center;color:#8fa0c2;font-size:13px;padding-top:10px;border-top:1px solid #243455}
+
+  /* Sidebar */
+  aside{width:270px;background:#20263a;padding:0 14px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0}
+  .brand{display:flex;align-items:center;gap:10px;background:#fff;margin:0 -14px 14px;padding:0 20px;height:68px;border-bottom:1px solid #e6eaf3;flex-shrink:0}
+  .brand .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#ff9248,#ff5e62);display:grid;place-items:center;font-weight:700;color:#fff;box-shadow:0 6px 14px -6px rgba(255,94,98,.7)}
+  .brand h1{font-size:18px;color:#1f2638;line-height:1.1}
+  .brand small{color:#8a93a8;font-size:11px;display:block}
+  aside input#gs{background:#2a3148;border:1px solid #343c57;color:#e6ecf8;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:8px}
+  aside input#gs::placeholder{color:#8a93a8}
+  .nav-label{font-size:10.5px;letter-spacing:1.2px;color:#6f7893;margin:14px 10px 4px;text-transform:uppercase;font-weight:600}
+  nav{display:flex;flex-direction:column;gap:4px}
+  nav button{width:100%;text-align:left;background:transparent;border:0;color:#b4bcd0;padding:11px 14px;border-radius:10px;font-size:14px;cursor:pointer;display:flex;gap:10px;align-items:center;transition:.2s;font-family:inherit}
+  nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+  nav > button.active, .group .sub button.active{background:linear-gradient(90deg,#ff9248,#ff5e62);color:#fff;font-weight:600;box-shadow:0 8px 18px -8px rgba(255,94,98,.8)}
+  .group > button.active{background:#3b3433;color:#fff;font-weight:600}
+  nav .chev{margin-left:auto;transition:.2s;font-size:11px}
+  .group.open .chev{transform:rotate(180deg)}
+  .group .sub{display:none;flex-direction:column;gap:3px;margin:4px 0 4px 8px}
+  .group.open .sub{display:flex}
+  .group .sub button{padding:9px 14px 9px 26px;font-size:13.5px}
+  .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:14px 8px 0;border-top:1px solid #343c57}
+  .me .av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#16b57e,#0ea5e9);display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+  .me b{display:block;font-size:13.5px;color:#fff}
+  .me small{color:#8a93a8;font-size:11.5px}
+  .me .x{margin-left:auto;color:#b4bcd0}
+
+  /* Topbar & Main */
+  main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{display:flex;align-items:center;gap:12px;height:68px;padding:0 28px;background:#fff;border-bottom:1px solid #e6eaf3;position:sticky;top:0;z-index:20;flex-wrap:wrap}
+  .tb-ic{width:36px;height:36px;border-radius:10px;border:0;background:transparent;font-size:18px;cursor:pointer;color:#475569}
+  .tb-ic:hover{background:#f3f5fa}
+  .tb-crumb{font-size:14.5px;font-weight:600;color:#1f2638}
+  .tb-crumb small{font-weight:400;color:#94a3b8;margin-right:6px}
+  .tb-right{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .tb-sel{padding:7px 12px;border-radius:8px;border:1px solid #dfe4ef;font-size:13px;color:#2b3245;background:#fff;width:auto}
+  .tb-bell{position:relative;font-size:20px;line-height:1;cursor:pointer}
+  .tb-bell em{position:absolute;top:-8px;right:-10px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;font-size:10px;font-style:normal;font-weight:700;display:grid;place-items:center}
+  .tb-user{display:flex;align-items:center;gap:10px;font-weight:600;font-size:13.5px;color:#1f2638}
+  .tb-user i{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ff9248,#ff5e62);color:#fff;font-style:normal;display:grid;place-items:center;font-weight:700}
+
+  .page{display:none;padding:24px 28px;animation:fade .25s}
+  .page.show{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .page-head{margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .page-head h2{font-size:21px;color:#1f2638}
+  .page-head p{color:var(--muted);font-size:13px;margin-top:2px}
+
+  /* Cards & Panels */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-bottom:22px}
+  .stat{background:#fff;border:1px solid #edf0f7;border-radius:14px;padding:20px;position:relative;overflow:hidden;box-shadow:0 8px 26px -16px rgba(30,41,59,.22);cursor:pointer;transition:.2s}
+  .stat:hover{transform:translateY(-2px)}
+  .stat.static{cursor:default}.stat.static:hover{transform:none}
+  .stat .label{color:var(--muted);font-size:13px;font-weight:500}
+  .stat .num{font-size:32px;font-weight:700;margin:4px 0;color:var(--c)}
+  .stat .sub{font-size:12px;color:#94a3b8}
+  .stat .pbar{height:5px;background:#eef1f7;border-radius:5px;margin-top:12px;overflow:hidden}
+  .stat .pbar i{display:block;height:100%;background:var(--c);border-radius:5px}
+
+  .panel{background:#fff;border:1px solid #edf0f7;border-radius:14px;padding:20px;margin-bottom:22px;box-shadow:0 8px 26px -16px rgba(30,41,59,.22)}
+  .panel h3{margin-bottom:14px;font-size:16px;color:#1f2638}
+  form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:500}
+  input,select,textarea{width:100%;padding:10px 12px;background:#fff;border:1px solid #dfe4ef;color:#2b3245;border-radius:9px;font-size:13.5px;outline:none;font-family:inherit}
+  input:focus,select:focus,textarea:focus{border-color:#f97316;box-shadow:0 0 0 3px rgba(249,115,22,.12)}
+  textarea{min-height:110px;font-size:13px;font-family:Consolas,monospace;resize:vertical}
+
+  /* Buttons */
+  .btn{background:linear-gradient(135deg,#ff9248,#ff6b4a);color:#fff;border:0;padding:10px 16px;border-radius:9px;font-weight:600;cursor:pointer;font-size:13.5px;box-shadow:0 6px 14px -6px rgba(255,107,74,.7);display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+  .btn:hover{opacity:.92}
+  .btn.ghost{background:#fff;border:1px solid #dfe4ef;color:#2b3245;box-shadow:none}
+  .btn.ghost:hover{border-color:#f97316;color:#f97316}
+  .btn.sm{padding:6px 12px;font-size:12.5px}
+  .btn.green{background:#16b57e;box-shadow:0 6px 14px -6px rgba(22,181,126,.6)}
+  .btn.indigo{background:#6366f1;box-shadow:0 6px 14px -6px rgba(99,102,241,.6)}
+  .btn.del{background:#ef4444;color:#fff;box-shadow:0 6px 14px -6px rgba(239,68,68,.6)}
+  .btn.del.outline{background:#fff;border:1px solid #ef4444;color:#ef4444;box-shadow:none}
+  .btn.del.outline:hover{background:#ef4444;color:#fff}
+  .btn.orange{background:linear-gradient(135deg,#f59e0b,#d97706)}
+  .row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .hint{font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.6}
+  .hint code{background:#f1f5f9;padding:2px 6px;border-radius:5px;color:#e11d48}
+  .msg{margin-top:12px;font-size:13px;padding:10px 14px;border-radius:10px}
+  .msg.ok{background:rgba(22,181,126,.12);color:#16b57e}
+  .msg.err{background:rgba(239,68,68,.12);color:#ef4444}
+
+  /* Gradient Banner Cards (from Screenshot 1) */
+  .gcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-bottom:20px}
+  .gc{border-radius:12px;padding:20px 12px;text-align:center;color:#fff;box-shadow:0 12px 24px -14px rgba(0,0,0,.35);cursor:pointer;transition:.2s}
+  .gc:hover{transform:translateY(-2px)}
+  .gc small{display:block;font-size:14px;opacity:.95}
+  .gc b{display:block;font-size:22px;font-weight:700;margin-top:4px}
+  .gc.red{background:linear-gradient(135deg,#ff2a4d,#ff7a8c)}
+  .gc.or{background:linear-gradient(135deg,#ff7a18,#ffaa6b)}
+  .gc.gr{background:linear-gradient(135deg,#1fae7a,#4ddba6)}
+
+  /* Table Toolbar & Tables */
+  .tbl-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .dt-btns{display:flex;gap:6px;flex-wrap:wrap}
+  .dt-btns button{background:#fff;border:1px solid #dfe4ef;color:#475569;padding:6px 12px;border-radius:7px;font-size:12.5px;cursor:pointer;font-family:inherit}
+  .dt-btns button:hover{border-color:#f97316;color:#f97316}
+  .tbl-search{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .tbl-search input{width:220px;padding:7px 11px;font-size:13px}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:11px 10px;text-align:left;border-bottom:1px solid #eef1f7;white-space:nowrap}
+  th{background:#f6f8fc;color:#7a8499;font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+  tbody tr:hover td{background:#fafbfe}
+  .mono{font-family:Consolas,monospace;font-size:12.5px}
+  .badge{padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:600;display:inline-block}
+  .b140,.s-active{background:rgba(34,197,94,.15);color:#16a34a}
+  .bcan{background:rgba(245,158,11,.15);color:#d97706}
+  .s-inactive,.t-user{background:rgba(143,160,194,.18);color:#64748b}
+  .s-expired{background:rgba(239,68,68,.15);color:#ef4444}
+  .t-super{background:rgba(168,85,247,.18);color:#9333ea}
+  .t-admin{background:rgba(56,189,248,.15);color:#0284c7}
+  .pill-blue{background:#4f46e5;color:#fff;padding:2px 8px;border-radius:6px;font-size:11px;margin:2px;display:inline-block}
+  .box-num{border:1px solid #22c55e;color:#16a34a;padding:2px 9px;border-radius:6px;font-weight:600;font-size:12px;display:inline-block}
+  .box-num.err{border-color:#ef4444;color:#ef4444}
+  .grp-row td{background:#eef1f7!important;padding:8px 10px}
+  .grp-tag{background:#bbf7d0;color:#15803d;padding:4px 12px;border-radius:999px;font-weight:600;font-size:12.5px;display:inline-block}
+  .empty{text-align:center;color:var(--muted);padding:28px}
+  .total-row td{font-weight:700;color:#f97316}
+  .acts{display:flex;gap:6px;align-items:center}
+  .ic-btn{background:transparent;border:0;cursor:pointer;font-size:15px;padding:4px;border-radius:6px}
+  .ic-btn.ed{color:#3b82f6}.ic-btn.dl{color:#ef4444}
+  .ic-btn:hover{background:#f1f5f9}
+
+  .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .tab{padding:7px 15px;border-radius:999px;border:1px solid #dfe4ef;background:#fff;color:#64748b;cursor:pointer;font-size:13px}
+  .tab.active{background:#f97316;color:#fff;border-color:#f97316;font-weight:600}
+
+  /* Dashboard */
+  #page-dashboard.show{display:flex;flex-direction:column;gap:18px}
+  .dh{display:flex;justify-content:space-between;align-items:center}
+  .dh h2{font-size:20px;color:#1f2638}.dh p{color:var(--muted);font-size:12px}
+  .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+  .k{background:#fff;display:flex;flex-direction:column;padding:18px 20px;border-radius:12px;border:1px solid #edf0f7;box-shadow:0 8px 26px -16px rgba(30,41,59,.22);cursor:pointer;transition:.2s}
+  .k:hover{transform:translateY(-2px)}
+  .k .kn{order:1;color:var(--c);font-size:26px;font-weight:700}
+  .k .kl{order:2;color:#7a8499;font-size:12.5px;font-weight:500;margin-top:2px}
+  .k .ks{order:3;font-size:11px;color:#94a3b8;margin-top:2px}
+  .k::after{order:4;content:"";display:block;height:5px;border-radius:5px;margin-top:12px;background:linear-gradient(90deg,var(--c) 55%,#eef1f7 55%)}
+  .dlow{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+  .dp{background:#fff;min-height:230px;padding:18px 20px;border-radius:12px;border:1px solid #edf0f7;box-shadow:0 8px 26px -16px rgba(30,41,59,.22)}
+  .dp h3{font-size:14px;color:#1f2638;margin-bottom:10px}
+  .dr{display:flex;align-items:center;gap:8px;font-size:12px;color:#475569;margin-bottom:7px}
+  .dr .t{width:88px;flex:none;white-space:nowrap}
+  .dr .b{flex:1;height:7px;background:#eef2f9;border-radius:9px;overflow:hidden}
+  .dr .b i{display:block;height:100%;background:var(--c);border-radius:9px}
+  .dr .v{width:34px;text-align:right;font-weight:700;color:#0f172a}
+  .da{font-size:11.5px;color:#475569;padding:6px 0;border-bottom:1px solid #eef2f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* Permissions */
+  .perm-wrap{grid-column:1/-1;border:1px solid #dfe4ef;border-radius:14px;padding:16px;background:#f6f8fc}
+  .perm-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;font-size:13.5px;font-weight:600}
+  .perm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .pgroup{background:#fff;border:1px solid #e6eaf3;border-radius:12px;padding:12px}
+  .pgroup h4{font-size:12.5px;color:#f97316;margin-bottom:8px}
+  .chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#2b3245;margin:0 0 6px;cursor:pointer}
+  .chk input{width:auto;accent-color:#f97316}
+
+  /* Modals */
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;place-items:center;z-index:50;padding:16px}
+  .modal.open{display:grid}
+  .modal-box{background:#fff;border:1px solid #e6eaf3;border-radius:16px;padding:24px;width:100%;max-width:760px;max-height:92vh;overflow:auto;animation:fade .2s;color:#2b3245}
+  .modal-box.small{max-width:500px}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .modal-head h3{font-size:18px;color:#1f2638}
+  .x{background:transparent;border:0;color:#64748b;font-size:20px;cursor:pointer;padding:4px 8px;border-radius:8px}
+  .x:hover{background:#f1f5f9;color:#0f172a}
+  .info{background:#f6f8fc;border:1px solid #e6eaf3;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:13px;line-height:1.7;color:#475569}
+  .choice{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .choice button{padding:20px 10px;font-size:15px;justify-content:center}
+  .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-bottom:14px}
+  .opts button{padding:12px 8px;justify-content:center}
+  .history{margin-top:14px;font-size:12px;color:#64748b}
+  .history div{padding:6px 0;border-bottom:1px solid #eef1f7}
+  .pv{margin-top:8px;display:flex;align-items:center;gap:10px}
+  .pv img{height:65px;border-radius:8px;border:1px solid #dfe4ef}
+
+  .toast{position:fixed;bottom:24px;right:24px;background:#16b57e;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:200;opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none;max-width:340px;box-shadow:0 10px 25px rgba(0,0,0,.2)}
+  .toast.bad{background:#ef4444}
+  .toast.show{opacity:1;transform:none}
+
+  .footer-copy{padding:14px 28px;font-size:12px;color:#94a3b8;border-top:1px solid #e6eaf3;background:#fff;margin-top:auto}
+
+  /* Certificate */
+  .cert-box{max-width:880px;background:#dbe4f2;padding:16px}
+  .cert-bar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .cert-bar .x{margin-left:auto}
+  #cert-sheet{background:#fff;color:#0b1b33;width:100%;max-width:794px;margin:0 auto;padding:10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+  .c-frame{border:3px solid #0b2a4a;padding:6px}
+  .c-inner{border:1px solid #0ea5e9;padding:22px 28px}
+  .c-head{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:3px solid #0b2a4a;padding-bottom:14px}
+  .c-brand{display:flex;align-items:center;gap:14px}
+  .c-logo{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#0ea5e9,#0b2a4a);color:#fff;display:grid;place-items:center;font-size:30px;font-weight:800}
+  .c-co{font-size:26px;font-weight:800;color:#0b2a4a}
+  .c-meta{text-align:right;font-size:12px;color:#475569}
+  .c-meta b{display:block;color:#0b2a4a;font-size:13px}
+  .c-title{text-align:center;margin:18px 0 6px;font-size:22px;letter-spacing:3px;color:#0b2a4a;font-weight:800}
+  .c-title:after{content:"";display:block;width:90px;height:3px;background:#0ea5e9;margin:8px auto 0}
+  .c-text{text-align:justify;line-height:1.7;font-size:13.5px;margin:12px 0 6px;color:#1e293b}
+  .c-sec{background:#0b2a4a;color:#fff;font-size:11.5px;letter-spacing:1.6px;padding:6px 12px;margin:14px 0 0;text-transform:uppercase;font-weight:600}
+  .c-tbl{width:100%;border-collapse:collapse;font-size:13px}
+  .c-tbl td{border:1px solid #cbd5e1;padding:7px 10px;white-space:normal;color:#0b1b33}
+  .c-tbl td.k{background:#f1f5f9;font-weight:600;width:19%;color:#334155}
+  .c-photos{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+  .c-photo{border:1px solid #cbd5e1;height:165px;display:grid;place-items:center;overflow:hidden;background:#f8fafc}
+  .c-photo img{width:100%;height:100%;object-fit:cover}
+  .c-none{color:#94a3b8;font-size:12px}
+  .c-cap{text-align:center;font-size:12px;font-weight:600;margin-top:5px;color:#334155}
+  .c-sign{display:flex;justify-content:space-between;margin-top:40px;gap:30px}
+  .c-sign div{flex:1;text-align:center;border-top:1px solid #0b2a4a;padding-top:6px;font-size:12.5px}
+  .c-foot{text-align:center;font-size:10.5px;color:#64748b;margin-top:16px}
+
+  @page{size:A4;margin:8mm}
+  @media print{
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{background:#fff;display:block}
+    aside,.topbar,.footer-copy,.toast,.cert-bar,#login-screen{display:none!important}
+    .modal{display:none!important}
+    #cert-modal.open{display:block!important;position:static;background:none;padding:0}
+    #cert-modal .modal-box{max-width:none;max-height:none;overflow:visible;border:0;background:#fff;padding:0}
+    #cert-sheet{max-width:none;box-shadow:none;padding:0}
+  }
+  @media(max-width:900px){
+    body.locked #login-screen{grid-template-columns:1fr;grid-template-areas:"img" "title" "dash" "login" "foot";padding:18px 16px}
+    #login-screen .lg-img,#login-screen .lg-dash-mock,#login-screen .login-card{justify-self:center;margin-left:0}
+    #login-screen .lg-title{text-align:center}
+    .chips{justify-content:center}
+    body{flex-direction:column}
+    aside{width:100%;height:auto;position:static}
+    nav{flex-direction:row;flex-wrap:wrap}
+  }
+</style>
+</head>
+<body class="locked">
+
+<!-- ===== LOGIN ===== -->
+<div id="login-screen">
+  <div class="lg-hero">
+    <div class="lg-img">
+      <div class="lg-ring r1"></div><div class="lg-ring r2"></div><div class="lg-pin">📍</div>
+      <div class="lg-glass lg-4g"><span class="sig"><i></i><i></i><i></i><i></i></span><span><b>4G LTE</b><small>HIGH-SPEED NETWORK</small></span></div>
+      <div class="lg-glass lg-online">Real-time tracking</div>
+    </div>
+    <div class="lg-title">
+      <h2>GATIQ-140<span class="g4">4G</span></h2>
+      <p>4G Vehicle Location Tracking &amp; Inventory Portal</p>
+      <div class="chips"><span class="g">📶 4G LTE</span><span>📍 Live Location</span><span>🆘 SOS Button</span></div>
+    </div>
+    <div class="lg-dash-mock">
+      <div class="dm-frame">
+        <div class="dm-top"><span class="dm-dot r"></span><span class="dm-dot y"></span><span class="dm-dot g"></span><span class="dm-title">GATIQ STOCK · LIVE DASHBOARD</span></div>
+        <div class="dm-cards">
+          <div class="dm-card" style="--c:#38bdf8"><small>Total PCB</small><b>1,284</b></div>
+          <div class="dm-card" style="--c:#22c55e"><small>Ready 140</small><b>392</b></div>
+          <div class="dm-card" style="--c:#f59e0b"><small>Ready CAN</small><b>176</b></div>
+        </div>
+        <div class="dm-chart">
+          <span style="--h:35%"></span><span style="--h:55%"></span><span style="--h:45%"></span><span style="--h:70%"></span><span style="--h:60%"></span><span style="--h:90%"></span><span style="--h:75%"></span><span style="--h:95%"></span>
+        </div>
+        <div class="dm-foot"><span>SIM Expiring (7d): 6</span><b>● 4G connected · All normal</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="login-card">
+    <div class="logo">G</div>
+    <h1>SM GATIQ PVT LTD</h1>
+    <p>Stock &amp; Device Manager &middot; Please login</p>
+    <form id="lg-form" autocomplete="off">
+      <div><label>User ID</label><input id="lg-id" placeholder="Enter user ID (GATIQ140)" autocomplete="username" required></div>
+      <div><label>Password</label><input id="lg-pw" type="password" placeholder="Enter password (AIS140)" autocomplete="current-password" required></div>
+      <button class="btn" style="width:100%;justify-content:center;margin-top:6px" type="submit">Login</button>
+    </form>
+    <div class="msg err" id="lg-err" hidden></div>
+  </div>
+  <div class="lg-foot">© 2026 SM Gatiq Private Limited</div>
+</div>
+
+<!-- ===== SIDEBAR ===== -->
+<aside>
+  <div class="brand">
+    <div class="logo">G</div>
+    <div><h1>GATIQ-140</h1><small>intelligently connected</small></div>
+  </div>
+  <input id="gs" placeholder="Search (IMEI / ICCID / Bill)">
+
+  <nav>
+    <button class="active" data-page="dashboard">🏠 Dashboard</button>
+
+    <div class="nav-label">MANAGEMENT</div>
+    <div class="group" id="grp-admin" data-need="users.manage">
+      <button type="button" data-grp="grp-admin">👤 Administrator <span class="chev">▼</span></button>
+      <div class="sub">
+        <button data-page="users">Users</button>
+        <button data-page="audit">Activity Log</button>
+      </div>
+    </div>
+    <button data-page="orgs">🏛️ Organizations</button>
+
+    <div class="nav-label">INVENTORY MANAGEMENT</div>
+    <div class="group" id="grp-pcb" data-need="pcb.add|pcb.view">
+      <button type="button" data-grp="grp-pcb">🔧 Total PCB <span class="chev">▼</span></button>
+      <div class="sub">
+        <button data-page="pcb-add" data-need="pcb.add">Add PCB</button>
+        <button data-page="pcb-list" data-need="pcb.view">PCB Details</button>
+      </div>
+    </div>
+
+    <div class="group open" id="grp-dev" data-need="device.view">
+      <button type="button" data-grp="grp-dev" class="active">🚗 Devices <span class="chev">▼</span></button>
+      <div class="sub">
+        <button data-page="dashboard">Device Statistics</button>
+        <button data-page="devices">Devices</button>
+        <button data-page="bulk-uploader">Bulk Uploader</button>
+        <button data-page="request-list">Request List</button>
+        <button data-page="sim-providers">SIM Provider</button>
+        <button data-page="manufacturers">Manufacturer</button>
+        <button data-page="models">Model</button>
+        <button data-page="user-kyc">User KYC</button>
+        <button data-page="return-repair">Return/Repair Devices</button>
+        <button data-page="sim">Device Topup</button>
+      </div>
+    </div>
+
+    <div class="nav-label">REPORTS</div>
+    <div class="group" id="grp-rep">
+      <button type="button" data-grp="grp-rep">📑 Reports <span class="chev">▼</span></button>
+      <div class="sub">
+        <button data-page="rep-expiry">Device Expiry Report</button>
+        <button data-page="rep-email">Email Log Report</button>
+        <button data-page="rep-syserr">System Error Report</button>
+        <button data-page="rep-kyclog">KYC Edit Audit Log</button>
+        <button data-page="rep-sms">SMS Report</button>
+        <button data-page="rep-validity">Validity Report</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="me">
+    <div class="av" id="me-av">S</div>
+    <div><b id="me-name">-</b><small id="me-role">-</small></div>
+    <button class="x" id="logout" type="button" title="Logout">⎋</button>
+  </div>
+</aside>
+
+<main>
+  <!-- ===== TOPBAR ===== -->
+  <div class="topbar">
+    <button class="tb-ic" type="button" title="Fullscreen" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()">⛶</button>
+    <div class="tb-crumb"><small>Quick Links · Home ›</small><span id="tb-crumb">Dashboard</span></div>
+    <div class="tb-right">
+      <select class="tb-sel" id="tb-org-filter"><option value="">--Select Organization--</option></select>
+      <select class="tb-sel" id="tb-branch-filter"><option value="">--Select Branch--</option></select>
+      <div class="tb-bell" title="Low stock alerts" data-act="min-stock">🔔<em id="tb-bell" hidden>0</em></div>
+      <div class="tb-user"><span id="tb-name">-</span><i id="tb-av">S</i></div>
+    </div>
+  </div>
+
+  <!-- ===== DASHBOARD / DEVICE STATISTICS ===== -->
+  <section class="page show" id="page-dashboard">
+    <div class="dh"><div><h2>Device Statistics &amp; Overview</h2><p>SM GATIQ PVT LTD · live overview</p></div><div class="hint" id="d-date" style="margin:0"></div></div>
+    <div class="kgrid">
+      <div class="k" style="--c:#38bdf8" data-go="pcb-list" data-pf="all"><div class="kl">📦 Total PCB</div><div class="kn" id="d-pcb">0</div><div class="ks" id="d-pcb-s">All active PCBs</div></div>
+      <div class="k" style="--c:#22c55e" data-go="devices"><div class="kl">📡 Ready Device</div><div class="kn" id="d-ready">0</div><div class="ks" id="d-ready-s"></div></div>
+      <div class="k" style="--c:#6366f1" data-go="pcb-list" data-pf="Dispatched"><div class="kl">🚚 Dispatched</div><div class="kn" id="d-disp">0</div><div class="ks">Sold / sent out</div></div>
+      <div class="k" style="--c:#ef4444" data-go="pcb-list" data-pf="Failed"><div class="kl">⚠️ Faulty</div><div class="kn" id="d-fault">0</div><div class="ks" id="d-fault-s"></div></div>
+      <div class="k" style="--c:#10b981" data-go="sim"><div class="kl">📶 SIM Active</div><div class="kn" id="d-simact">0</div><div class="ks" id="d-simact-s"></div></div>
+      <div class="k" style="--c:#f59e0b" data-go="rep-expiry"><div class="kl">⏳ SIM Expiring (7d)</div><div class="kn" id="d-simexp">0</div><div class="ks" id="d-simexp-s"></div></div>
+      <div class="k" style="--c:#a855f7" data-act="min-stock"><div class="kl">📉 Low Stock</div><div class="kn" id="d-low">0</div><div class="ks" id="d-low-s">Click to set minimum</div></div>
+    </div>
+    <div class="gcards">
+      <div class="gc red" data-go="rep-expiry"><small>Expired</small><b id="g-exp">0</b></div>
+      <div class="gc or" data-go="rep-expiry"><small>Upcoming 7 Days Expiry</small><b id="g-7">0</b></div>
+      <div class="gc or" data-go="rep-expiry"><small>Upcoming 30 Days Expiry</small><b id="g-30">0</b></div>
+      <div class="gc gr" data-go="rep-expiry"><small>Upcoming 30+ Days Expiry</small><b id="g-30p">0</b></div>
+    </div>
+    <div class="dlow">
+      <div class="dp"><h3>PCB Lifecycle</h3><div id="d-life"></div></div>
+      <div class="dp"><h3>Ready Device Stock</h3><div id="d-stock"></div></div>
+      <div class="dp"><h3>SIM Expiry (within)</h3><div id="d-exp"></div></div>
+      <div class="dp"><h3>Recent Activity</h3><div id="d-act"></div></div>
+    </div>
+  </section>
+
+  <!-- ===== ORGANIZATIONS ===== -->
+  <section class="page" id="page-orgs">
+    <div class="page-head">
+      <div><h2>Organizations &amp; Branches</h2><p>Manage client organizations, branches and projects</p></div>
+      <button class="btn" type="button" onclick="openMasterModal('org')">+ Create Organization</button>
+    </div>
+    <div class="panel">
+      <div class="tbl-bar">
+        <div class="dt-btns"><button onclick="exportTable('org-tbl','csv')">CSV</button><button onclick="exportTable('org-tbl','excel')">Excel</button><button onclick="window.print()">Print</button></div>
+        <div class="tbl-search">Search: <input id="org-search" oninput="renderOrgs()"></div>
+      </div>
+      <div class="scroll">
+        <table id="org-tbl">
+          <thead><tr><th>NO</th><th>ORGANIZATION</th><th>BRANCH</th><th>PROJECTS</th><th>CONTACT</th><th>ACTIONS</th></tr></thead>
+          <tbody id="org-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DEVICES (Device Details) ===== -->
+  <section class="page" id="page-devices">
+    <div class="page-head">
+      <div><h2>Device Details</h2><p>All inventory devices, allocation, activation and certificates</p></div>
+      <button class="btn" id="open-dev-modal" type="button" data-need="device.add">Create</button>
+    </div>
+
+    <div class="panel">
+      <form style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:16px">
+        <div><label>Sim Status</label>
+          <select id="dev-sim-filter" onchange="render()"><option value="all">-- Select --</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="expired">Expired</option></select>
+        </div>
+        <div><label>Service Provider</label>
+          <select id="dev-prov-filter" onchange="render()"><option value="all">-- Select --</option></select>
+        </div>
+        <div><label>Mapping Id</label><input id="dev-map-filter" placeholder="Mapping Id" oninput="render()"></div>
+        <div><label>Search</label><input id="dev-search" placeholder="Device Search (IMEI/UID/ICCID)" oninput="render()"></div>
+        <div><label>Status / Model</label>
+          <select id="dev-model-filter" onchange="devFilter=this.value;render()"><option value="all">All Models</option><option value="GATIQ-140">GATIQ-140</option><option value="GATIQ-CAN">GATIQ-CAN</option></select>
+        </div>
+      </form>
+
+      <div class="row-actions" style="margin-bottom:16px;padding-top:12px;border-top:1px solid #eef1f7">
+        <button class="btn green sm" type="button" onclick="bulkDevAction('allocate')">Allocate Devices</button>
+        <button class="btn green sm" type="button" onclick="show('bulk-uploader')">Allocate Devices By Upload</button>
+        <button class="btn indigo sm" type="button" onclick="show('bulk-uploader')">Activation by Upload</button>
+        <button class="btn indigo sm" type="button" onclick="bulkDevAction('request')">Request Activation</button>
+        <button class="btn del sm" type="button" onclick="bulkDevAction('delete')">Delete Devices</button>
+        <button class="btn sm" type="button" onclick="exportTable('dev-tbl','excel')">☁ Export Excel</button>
+      </div>
+
+      <div class="scroll">
+        <table id="dev-tbl">
+          <thead><tr>
+            <th>NO</th>
+            <th><input type="checkbox" id="dev-chk-all" onclick="document.querySelectorAll('.dev-chk').forEach(c=>c.checked=this.checked)"></th>
+            <th>ORGANIZATION</th>
+            <th>IMEI</th>
+            <th>PROJECTS</th>
+            <th>ICCID</th>
+            <th>VAHAN ID / UID</th>
+            <th>PURCHASE DATE</th>
+            <th>MODEL</th>
+            <th>SIM 1 / 2</th>
+            <th>STATUS</th>
+            <th>ACTIONS</th>
+          </tr></thead>
+          <tbody id="dev-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== BULK UPLOADER (Import Device) ===== -->
+  <section class="page" id="page-bulk-uploader">
+    <div class="page-head">
+      <div><h2>Import Device (Bulk Uploader)</h2><p>Upload Excel/CSV files to import devices in bulk</p></div>
+      <div class="row-actions" style="margin:0">
+        <button class="btn ghost" id="dev-bulk-sample" type="button" style="border-color:#6366f1;color:#6366f1">Download Import Template</button>
+        <input type="file" id="dev-bulk-file" accept=".csv,.txt,.tsv" style="max-width:240px;padding:7px">
+        <button class="btn" id="dev-bulk-go" type="button">Upload</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Quick Paste / Upload Data</h3>
+      <div class="hint">Format: <code>Model, IMEI, UID, ICCID, SIM Provider, SIM 1, SIM 2, Organization/Sell To, Bill Number, Date, Projects</code></div>
+      <textarea id="dev-bulk-text" style="min-height:80px" placeholder="GATIQ-140,356938035643809,TNOWTNA072415173786,8991102506560047941,Airtel,9000000001,9000000002,Brijlax Motors Pvt Ltd,BILL-101,2026-12-01,RJ Mines|RTO BR"></textarea>
+      <div class="msg" id="dev-bulk-msg" hidden></div>
+    </div>
+
+    <div class="panel">
+      <div class="tbl-bar">
+        <div class="dt-btns"><button onclick="exportTable('imp-tbl','csv')">Copy/CSV</button><button onclick="exportTable('imp-tbl','excel')">Excel</button><button onclick="window.print()">Print</button></div>
+        <div class="tbl-search">Search: <input id="imp-search" oninput="renderImports()"></div>
+      </div>
+      <div class="scroll">
+        <table id="imp-tbl">
+          <thead><tr><th>NO</th><th>FILENAME</th><th>TOTAL RECORDS</th><th>SUCCESS</th><th>FAILED</th><th>MAPPING ID</th><th>CREATEDON</th><th>CREATEDBY</th><th></th></tr></thead>
+          <tbody id="imp-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== REQUEST LIST ===== -->
+  <section class="page" id="page-request-list">
+    <div class="page-head"><div><h2>Request List</h2><p>Activation, Whitelist and Topup requests</p></div></div>
+
+    <div class="panel">
+      <form style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+        <div><label>Select Date Range</label><input type="date" id="req-date-filter"></div>
+        <div><label>Type</label>
+          <select id="req-type-filter"><option value="all">Select</option><option value="Activation">Activation</option><option value="Top Up">Top Up</option><option value="Whitelist">Whitelist</option></select>
+        </div>
+        <div><label>ICCID / IMEI</label><input id="req-q-filter" placeholder="Enter ICCID or IMEI"></div>
+        <div class="row-actions" style="margin:0">
+          <button class="btn indigo" type="button" onclick="renderRequests()">▼ Filter</button>
+          <button class="btn ghost" type="button" onclick="$('req-date-filter').value='';$('req-type-filter').value='all';$('req-q-filter').value='';renderRequests()">✕ Reset</button>
+          <button class="btn green" type="button" onclick="exportTable('req-tbl','excel')">⬇ Export</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="grid">
+      <div class="stat static" style="--c:#16b57e"><div class="num" id="rq-tot">0</div><div class="label">Total Requests</div><div class="pbar"><i style="width:80%"></i></div></div>
+      <div class="stat static" style="--c:#ef4444"><div class="num" id="rq-pend">0</div><div class="label">Pending Requests</div><div class="pbar"><i style="width:35%"></i></div></div>
+      <div class="stat static" style="--c:#16b57e"><div class="num" id="rq-app">0</div><div class="label">Approved Requests</div><div class="pbar"><i style="width:70%"></i></div></div>
+      <div class="stat static" style="--c:#ef4444"><div class="num" id="rq-comp">0</div><div class="label">Completed Requests</div><div class="pbar"><i style="width:50%"></i></div></div>
+    </div>
+
+    <div class="panel">
+      <div class="tbl-bar">
+        <div></div>
+        <div class="tbl-search">Search: <input id="req-search" oninput="renderRequests()"></div>
+      </div>
+      <div class="scroll">
+        <table id="req-tbl">
+          <thead><tr><th>NO</th><th>TYPE</th><th>IMEI / ICCID</th><th>REQUESTED ON</th><th>REQUESTED BY</th><th>VALIDITY</th><th>STATUS</th><th>TOTAL</th><th>APPROVED BY</th><th>ACTION</th></tr></thead>
+          <tbody id="req-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SIM SERVICE PROVIDERS ===== -->
+  <section class="page" id="page-sim-providers">
+    <div class="page-head">
+      <div><h2>Sim Service Providers</h2><p>Manage telecom &amp; M2M SIM providers</p></div>
+      <button class="btn" type="button" onclick="openMasterModal('provider')">Create</button>
+    </div>
+    <div class="panel">
+      <div class="tbl-bar">
+        <div class="dt-btns"><button onclick="exportTable('prov-tbl','csv')">CSV</button><button onclick="exportTable('prov-tbl','excel')">Excel</button><button onclick="window.print()">Print</button></div>
+        <div class="tbl-search">Search: <input id="prov-search" oninput="renderMasters()"></div>
+      </div>
+      <div class="scroll">
+        <table id="prov-tbl">
+          <thead><tr><th>NO</th><th>PROVIDER NAME</th><th>DESCRIPTION</th><th></th></tr></thead>
+          <tbody id="prov-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DEVICE MANUFACTURERS ===== -->
+  <section class="page" id="page-manufacturers">
+    <div class="page-head">
+      <div><h2>Device Manufacturers</h2><p>Manage GPS hardware manufacturers</p></div>
+      <button class="btn" type="button" onclick="openMasterModal('manufacturer')">Create</button>
+    </div>
+    <div class="panel">
+      <div class="tbl-bar">
+        <div class="dt-btns"><button onclick="exportTable('mfg-tbl','csv')">CSV</button><button onclick="exportTable('mfg-tbl','excel')">Excel</button><button onclick="window.print()">Print</button></div>
+        <div class="tbl-search">Search: <input id="mfg-search" oninput="renderMasters()"></div>
+      </div>
+      <div class="scroll">
+        <table id="mfg-tbl">
+          <thead><tr><th>NO</th><th>MANUFACTURER</th><th>DESCRIPTION</th><th></th></tr></thead>
+          <tbody id="mfg-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DEVICE MODELS ===== -->
+  <section class="page" id="page-models">
+    <div class="page-head">
+      <div><h2>Device Models</h2><p>Supported AIS140 &amp; GPS device models</p></div>
+      <button class="btn" type="button" onclick="openMasterModal('model')">Create</button>
+    </div>
+    <div class="panel">
+      <div class="tbl-bar">
+        <div class="dt-btns"><button onclick="exportTable('mod-tbl','csv')">CSV</button><button onclick="exportTable('mod-tbl','excel')">Excel</button><button onclick="window.print()">Print</button></div>
+        <div class="tbl-search">Search: <input id="mod-search" oninput="renderMasters()"></div>
+      </div>
+      <div class="scroll">
+        <table id="mod-tbl">
+          <thead><tr><th>NO</th><th>MODEL</th><th>DESCRIPTION</th><th>MANUFACTURER</th><th></th></tr></thead>
+          <tbody id="mod-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== USER KYC ===== -->
+  <section class="page" id="page-user-kyc">
+    <div class="page-head">
+      <div><h2>User KYC</h2><p>Customer &amp; vehicle owner KYC records</p></div>
+      <button class="btn" type="button" onclick="openMasterModal('kyc')">+ Add KYC</button>
+    </div>
+    <div class="panel">
+      <div class="scroll">
+        <table>
+          <thead><tr><th>NO</th><th>CUSTOMER NAME</th><th>MOBILE</th><th>VEHICLE NO</th><th>IMEI</th><th>STATUS</th><th>DATE</th></tr></thead>
+          <tbody id="kyc-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RETURN / REPAIR DEVICES ===== -->
+  <section class="page" id="page-return-repair">
+    <div class="page-head">
+      <div><h2>Return / Repair Devices (RMA)</h2><p>Track faulty, returned and repaired units</p></div>
+      <button class="btn" type="button" onclick="openMasterModal('rma')">+ Log Return/Repair</button>
+    </div>
+    <div class="panel">
+      <div class="scroll">
+        <table>
+          <thead><tr><th>NO</th><th>IMEI</th><th>ORGANIZATION</th><th>ISSUE</th><th>STATUS</th><th>DATE</th><th>ACTION</th></tr></thead>
+          <tbody id="rma-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== REPORTS: DEVICE EXPIRY REPORT ===== -->
+  <section class="page" id="page-rep-expiry">
+    <div class="page-head"><div><h2>Device Expiry Report</h2><p>SIM validity &amp; upcoming expiration breakdown</p></div></div>
+
+    <div class="gcards">
+      <div class="gc red" onclick="expFilter='expired';renderExpiryReport()"><small>Expired</small><b id="rep-g-exp">0</b></div>
+      <div class="gc or" onclick="expFilter='7';renderExpiryReport()"><small>Upcoming 7 Days Expiry</small><b id="rep-g-7">0</b></div>
+      <div class="gc or" onclick="expFilter='30';renderExpiryReport()"><small>Upcoming 30 Days Expiry</small><b id="rep-g-30">0</b></div>
+      <div class="gc gr" onclick="expFilter='30p';renderExpiryReport()"><small>Upcoming 30+ Days Expiry</small><b id="rep-g-30p">0</b></div>
+    </div>
+
+    <div class="panel">
+      <div class="tbl-bar">
+        <div class="row-actions" style="margin:0">
+          <button class="btn" type="button" onclick="exportTable('exp-rep-tbl','excel')">📄 Export Excel</button>
+          <button class="btn ghost sm" type="button" onclick="expFilter='all';renderExpiryReport()">Show All</button>
+        </div>
+        <div class="tbl-search">Search: <input id="exp-rep-search" oninput="renderExpiryReport()"></div>
+      </div>
+      <div class="scroll">
+        <table id="exp-rep-tbl">
+          <thead><tr>
+            <th>NO</th><th>ORGANIZATION</th><th>BRANCH</th><th>ICCID</th><th>IMEI</th><th>PROVIDER</th>
+            <th>SIM 1 PROVIDER</th><th>SIM 1 NUMBER</th><th>SIM 2 PROVIDER</th><th>SIM 2 NUMBER</th><th>ACTIVATION DATE</th><th>EXPIRY DATE</th>
+          </tr></thead>
+          <tbody id="exp-rep-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== OTHER REPORTS ===== -->
+  <section class="page" id="page-rep-email"><div class="page-head"><div><h2>Email Log Report</h2></div><button class="btn sm" onclick="exportTable('rep-gen-tbl','excel')">Export Excel</button></div><div class="panel"><div class="scroll"><table id="rep-gen-tbl"><thead><tr><th>NO</th><th>TIME</th><th>RECIPIENT</th><th>SUBJECT</th><th>STATUS</th></tr></thead><tbody id="rep-email-body"></tbody></table></div></div></section>
+  <section class="page" id="page-rep-syserr"><div class="page-head"><div><h2>System Error Report</h2></div></div><div class="panel"><div class="scroll"><table><thead><tr><th>NO</th><th>TIME</th><th>MODULE</th><th>ERROR MESSAGE</th><th>SEVERITY</th></tr></thead><tbody id="rep-syserr-body"></tbody></table></div></div></section>
+  <section class="page" id="page-rep-kyclog"><div class="page-head"><div><h2>KYC Edit Audit Log</h2></div></div><div class="panel"><div class="scroll"><table><thead><tr><th>NO</th><th>TIME</th><th>USER</th><th>ACTION</th><th>DETAIL</th></tr></thead><tbody id="rep-kyclog-body"></tbody></table></div></div></section>
+  <section class="page" id="page-rep-sms"><div class="page-head"><div><h2>SMS / Command Report</h2></div></div><div class="panel"><div class="scroll"><table><thead><tr><th>NO</th><th>TIME</th><th>DEVICE IMEI</th><th>COMMAND / SMS</th><th>STATUS</th></tr></thead><tbody id="rep-sms-body"></tbody></table></div></div></section>
+  <section class="page" id="page-rep-validity"><div class="page-head"><div><h2>Validity Report</h2></div><button class="btn sm" onclick="exportTable('val-tbl','excel')">Export Excel</button></div><div class="panel"><div class="scroll"><table id="val-tbl"><thead><tr><th>NO</th><th>IMEI</th><th>ICCID</th><th>ORGANIZATION</th><th>ACTIVATION</th><th>EXPIRY</th><th>DAYS LEFT</th></tr></thead><tbody id="rep-val-body"></tbody></table></div></div></section>
+
+  <!-- ===== PCB : ADD ===== -->
+  <section class="page" id="page-pcb-add">
+    <div class="page-head"><div><h2>Add PCB</h2><p>Add a single PCB or upload many PCB details together</p></div></div>
+    <div class="grid">
+      <div class="stat static" style="--c:#38bdf8"><div class="label">Total PCB</div><div class="num" id="pcb-total">0</div><div class="sub">Each IMEI counts as 1 PCB</div></div>
+    </div>
+    <div class="panel">
+      <h3>Add PCB</h3>
+      <form id="pcb-form">
+        <div><label>IMEI (15 digits)</label><input id="pcb-imei" required placeholder="IMEI number" inputmode="numeric"></div>
+        <div><label>Bill Number</label><input id="pcb-bill" placeholder="Bill number"></div>
+        <div><label>Date</label><input id="pcb-date" type="date" required></div>
+        <div><button class="btn" type="submit">+ Add PCB</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <h3>Bulk Upload PCB Details</h3>
+      <div class="hint">Format: <code>IMEI, Bill Number, Date</code></div>
+      <textarea id="pcb-bulk-text" placeholder="356938035643809,BILL-101,2026-12-01"></textarea>
+      <div class="row-actions">
+        <input type="file" id="pcb-bulk-file" accept=".csv,.txt,.tsv" style="max-width:260px">
+        <button class="btn" id="pcb-bulk-go" type="button">⬆ Upload PCB Details</button>
+        <button class="btn ghost" id="pcb-bulk-sample" type="button">⬇ Sample CSV</button>
+        <button class="btn ghost" id="pcb-bulk-clear" type="button">Clear</button>
+      </div>
+      <div class="msg" id="pcb-bulk-msg" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== PCB : DETAILS ===== -->
+  <section class="page" id="page-pcb-list">
+    <div class="page-head"><div><h2>PCB Details</h2><p>PCB lifecycle: status, history and archive</p></div></div>
+    <div class="grid"><div class="stat static" style="--c:#38bdf8"><div class="label">Total PCB</div><div class="num" id="pcb-total2">0</div><div class="sub">All PCBs in stock</div></div></div>
+    <div class="panel">
+      <h3>PCB List</h3>
+      <div class="row-actions" style="margin-bottom:14px"><input id="pcb-search" style="max-width:300px" placeholder="🔍 Search IMEI, bill or status"><select id="pcb-filter" style="max-width:190px"></select></div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>#</th><th>IMEI</th><th>Date</th><th>Bill Number</th><th>Status</th><th>Last Update</th><th>Actions</th></tr></thead>
+          <tbody id="pcb-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SIM / DEVICE TOPUP ===== -->
+  <section class="page" id="page-sim">
+    <div class="page-head"><div><h2>Device Topup &amp; Activation</h2><p>Device status, activation requests and commands</p></div></div>
+    <div class="grid">
+      <div class="stat" style="--c:#16b57e" data-sfilter-card="active"><div class="label">Total Active Device</div><div class="num" id="sim-active">0</div><div class="sub">Plan running</div></div>
+      <div class="stat" style="--c:#64748b" data-sfilter-card="inactive"><div class="label">Inactive Device</div><div class="num" id="sim-inactive">0</div><div class="sub">Not activated yet</div></div>
+      <div class="stat" style="--c:#ef4444" data-sfilter-card="expired"><div class="label">Expired Device</div><div class="num" id="sim-expired">0</div><div class="sub">Plan finished</div></div>
+    </div>
+    <div class="panel">
+      <h3>Device List</h3>
+      <div class="tabs" id="sim-tabs">
+        <button class="tab active" data-sfilter="all">All</button>
+        <button class="tab" data-sfilter="active">Active</button>
+        <button class="tab" data-sfilter="inactive">Inactive</button>
+        <button class="tab" data-sfilter="expired">Expired</button>
+      </div>
+      <input id="sim-search" style="max-width:340px;margin-bottom:14px" placeholder="🔍 Search IMEI, UID or ICCID">
+      <div class="scroll">
+        <table>
+          <thead><tr><th>#</th><th>IMEI</th><th>UID</th><th>ICCID</th><th>Status</th><th>Activation Date</th><th>Expiry Date</th><th>Action</th></tr></thead>
+          <tbody id="sim-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== USERS ===== -->
+  <section class="page" id="page-users">
+    <div class="page-head"><div><h2>Users</h2><p>Create users and choose what each user can do</p></div></div>
+    <div class="panel">
+      <h3 id="user-form-title">Create User</h3>
+      <form id="user-form" autocomplete="off">
+        <div><label>Full Name</label><input id="u-name" required placeholder="Full name"></div>
+        <div><label>User ID (login)</label><input id="u-id" required placeholder="Login ID"></div>
+        <div><label>Password</label><input id="u-pw" type="text" placeholder="Password"></div>
+        <div><label>User Type</label><select id="u-type"><option value="Admin">Admin</option><option value="User">User</option></select></div>
+        <div class="perm-wrap">
+          <div class="perm-top">Rights <span><button class="btn ghost sm" id="perm-all" type="button">Select All</button><button class="btn ghost sm" id="perm-none" type="button">Clear</button></span></div>
+          <div class="perm-grid" id="perm-box"></div>
+        </div>
+        <div class="full row-actions"><button class="btn" type="submit" id="u-save">+ Create User</button><button class="btn ghost" type="button" id="u-cancel" hidden>Cancel Edit</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <h3>User List</h3>
+      <div class="scroll"><table><thead><tr><th>#</th><th>Name</th><th>User ID</th><th>Type</th><th>Rights</th><th>Action</th></tr></thead><tbody id="user-body"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ===== AUDIT LOG ===== -->
+  <section class="page" id="page-audit">
+    <div class="page-head"><div><h2>Activity Log</h2><p>Who changed what</p></div></div>
+    <div class="panel"><div class="scroll"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th></tr></thead><tbody id="audit-body"></tbody></table></div></div>
+  </section>
+
+  <div class="footer-copy">Copyright © 2026 SM GATIQ Pvt Ltd</div>
+</main>
+
+<!-- ===== MODALS ===== -->
+<div class="modal" id="dev-modal">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Create Ready Device</h3><button class="x" data-close type="button">✕</button></div>
+    <form id="dev-form">
+      <div><label>Device Model</label><select id="dev-model"><option value="GATIQ-140">GATIQ-140</option><option value="GATIQ-CAN">GATIQ-CAN</option></select></div>
+      <div><label>Organization</label><input id="dev-org" placeholder="e.g. Brijlax Motors Pvt Ltd"></div>
+      <div><label>Branch</label><input id="dev-branch" placeholder="e.g. Ahmedabad"></div>
+      <div><label>Projects (comma separated)</label><input id="dev-projects" placeholder="e.g. RJ Mines, RTO BR"></div>
+      <div><label>IMEI</label><input id="dev-imei" placeholder="15-digit IMEI" inputmode="numeric"></div>
+      <div><label>Vahan ID / UID</label><input id="dev-uid" placeholder="UID"></div>
+      <div><label>ICCID</label><input id="dev-iccid" placeholder="ICCID" inputmode="numeric"></div>
+      <div><label>SIM Provider</label><input id="dev-provider" placeholder="e.g. Taisys / Airtel"></div>
+      <div><label>SIM 1 Provider</label><input id="dev-s1prov" placeholder="e.g. Airtel"></div>
+      <div><label>SIM 1 Number</label><input id="dev-sim1" placeholder="SIM 1 number"></div>
+      <div><label>SIM 2 Provider</label><input id="dev-s2prov" placeholder="e.g. BSNL"></div>
+      <div><label>SIM 2 Number</label><input id="dev-sim2" placeholder="SIM 2 number"></div>
+      <div><label>Bill Number</label><input id="dev-bill" placeholder="Bill number"></div>
+      <div><label>Purchase Date</label><input id="dev-date" type="date" required></div>
+      <div><label>Remark</label><input id="dev-remark" placeholder="Remark"></div>
+      <div><button class="btn" type="submit">+ Save Device</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="edit-modal">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Edit Device</h3><button class="x" data-close type="button">✕</button></div>
+    <form id="edit-form">
+      <div><label>Device Model</label><select id="e-model"><option value="GATIQ-140">GATIQ-140</option><option value="GATIQ-CAN">GATIQ-CAN</option></select></div>
+      <div><label>Organization</label><input id="e-sellto"></div>
+      <div><label>Branch</label><input id="e-branch"></div>
+      <div><label>Projects</label><input id="e-projects"></div>
+      <div><label>IMEI</label><input id="e-imei"></div>
+      <div><label>Vahan ID / UID</label><input id="e-uid"></div>
+      <div><label>ICCID</label><input id="e-iccid"></div>
+      <div><label>SIM Provider</label><input id="e-provider"></div>
+      <div><label>SIM 1</label><input id="e-sim1"></div>
+      <div><label>SIM 2</label><input id="e-sim2"></div>
+      <div><label>Bill Number</label><input id="e-bill"></div>
+      <div><label>Date</label><input id="e-date" type="date"></div>
+      <div><label>Remark</label><input id="e-remark"></div>
+      <div><button class="btn green" type="submit">✔ Save Changes</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="master-modal">
+  <div class="modal-box small">
+    <div class="modal-head"><h3 id="mm-title">Create</h3><button class="x" data-close type="button">✕</button></div>
+    <form id="mm-form" style="grid-template-columns:1fr">
+      <div id="mm-fields"></div>
+      <button class="btn" type="submit">Save</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="certf-modal">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Installation Certificate</h3><button class="x" data-close type="button">✕</button></div>
+    <div class="info" id="certf-info"></div>
+    <form id="certf-form">
+      <div><label>Vehicle Number</label><input id="c-vehicle" required placeholder="MH12AB1234" style="text-transform:uppercase"></div>
+      <div><label>Chassis Number</label><input id="c-chassis" required placeholder="Chassis number" style="text-transform:uppercase"></div>
+      <div><label>Fitment Date</label><input id="c-date" type="date" required></div>
+      <div><label>Vehicle Image</label><input id="c-vimg" type="file" accept="image/*"><div class="pv" id="pv-vimg"></div></div>
+      <div><label>Device Image</label><input id="c-dimg" type="file" accept="image/*"><div class="pv" id="pv-dimg"></div></div>
+      <div class="full"><button class="btn green" type="submit">✔ Generate Certificate</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="cert-modal">
+  <div class="modal-box cert-box">
+    <div class="cert-bar">
+      <button class="btn" id="cert-print" type="button">🖨 Print / Save as PDF</button>
+      <button class="btn ghost" id="cert-edit" type="button">✎ Edit Details</button>
+      <button class="x" data-close type="button">✕</button>
+    </div>
+    <div id="cert-sheet"></div>
+  </div>
+</div>
+
+<div class="modal" id="act-modal">
+  <div class="modal-box small">
+    <div class="modal-head"><h3>Activation / Topup Request</h3><button class="x" data-close type="button">✕</button></div>
+    <div class="info" id="act-info"></div>
+    <div id="act-choose"><div class="choice"><button class="btn orange" id="go-topup" type="button">🔁 Top Up</button><button class="btn green" id="go-activation" type="button">⚡ Activation</button></div></div>
+    <div id="act-topup" hidden><div class="opts" id="topup-opts"></div><button class="btn ghost sm" data-back type="button">← Back</button></div>
+    <div id="act-activation" hidden><div class="opts" id="activation-opts"></div><button class="btn ghost sm" data-back type="button">← Back</button></div>
+  </div>
+</div>
+
+<div class="modal" id="cmd-modal">
+  <div class="modal-box small">
+    <div class="modal-head"><h3>Send Command</h3><button class="x" data-close type="button">✕</button></div>
+    <div class="info" id="cmd-info"></div>
+    <textarea id="cmd-text" style="min-height:80px" placeholder="Type command here"></textarea>
+    <div class="row-actions"><button class="btn" id="cmd-send" type="button">➤ Send Command</button></div>
+    <div class="history" id="cmd-history"></div>
+  </div>
+</div>
+
+<div class="modal" id="pst-modal"><div class="modal-box small"><div class="modal-head"><h3>Change PCB Status</h3><button class="x" data-close type="button">✕</button></div><div class="hint mono" id="pst-info"></div><label>New Status</label><select id="pst-sel"></select><label style="margin-top:10px">Note</label><input id="pst-note"><div class="row-actions"><button class="btn" id="pst-save" type="button">✔ Save</button></div></div></div>
+<div class="modal" id="hist-modal"><div class="modal-box"><div class="modal-head"><h3>PCB History</h3><button class="x" data-close type="button">✕</button></div><div class="hint mono" id="hist-info"></div><div class="scroll"><table><thead><tr><th>Status</th><th>Date &amp; Time</th><th>User</th><th>Note</th></tr></thead><tbody id="hist-body"></tbody></table></div></div></div>
+<div class="modal" id="gs-modal"><div class="modal-box"><div class="modal-head"><h3 id="gs-title">Search</h3><button class="x" data-close type="button">✕</button></div><div class="scroll"><table><thead><tr><th>Type</th><th>IMEI / ID</th><th>Bill</th><th>Info</th><th></th></tr></thead><tbody id="gs-body"></tbody></table></div></div></div>
+<div class="modal" id="min-modal"><div class="modal-box small"><div class="modal-head"><h3>Minimum Stock Alert</h3><button class="x" data-close type="button">✕</button></div><label>GATIQ-140 min</label><input id="min-140" type="number"><label style="margin-top:8px">GATIQ-CAN min</label><input id="min-can" type="number"><label style="margin-top:8px">Total PCB min</label><input id="min-pcb" type="number"><div class="row-actions"><button class="btn" id="min-save" type="button">✔ Save</button></div></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const KEY = "gatiq_stock_v2";
+  const SESSION_KEY = "gatiq_session";
+  const SUPER = { id: "GATIQ140", pw: "AIS140", name: "Suraj Kumar" };
+
+  let db = {
+    pcb: [], devices: [], cmds: [], acts: [], users: [], audit: [],
+    orgs: [
+      { id: "o1", name: "SM GATIQ Pvt Ltd", branch: "Ahmedabad", projects: "AIS140, RTO BR, UP Mines", contact: "9876543210" },
+      { id: "o2", name: "Brijlax Motors Pvt Ltd", branch: "Lucknow", projects: "RJ Mines, RTO BR, UP Mines", contact: "9825012345" },
+      { id: "o3", name: "Trucksup Solutions Pvt Ltd", branch: "Gurugram", projects: "Fleet Tracking", contact: "9811098765" }
+    ],
+    providers: [
+      { id: "p1", name: "Airtel", desc: "Airtel M2M" },
+      { id: "p2", name: "Reliance Jio", desc: "Jio (Reliance Jio)" },
+      { id: "p3", name: "Vodafone Idea", desc: "Vi (Vodafone Idea)" },
+      { id: "p4", name: "BSNL", desc: "BSNL (Bharat Sanchar Nigam Limited)" },
+      { id: "p5", name: "Taisys", desc: "Taisys eSIM" },
+      { id: "p6", name: "Sensorise", desc: "Sensorise M2M" }
+    ],
+    manufacturers: [
+      { id: "m1", name: "SM GATIQ Pvt Ltd", desc: "GATIQ" },
+      { id: "m2", name: "Roadpoint Ltd", desc: "ROADRP" },
+      { id: "m3", name: "Pictor Telematics", desc: "PS140" },
+      { id: "m4", name: "Teltonika", desc: "Teltonika" }
+    ],
+    models: [
+      { id: "md1", name: "GATIQ-140", desc: "SM GATIQ AIS140 4G", mfg: "SM GATIQ Pvt Ltd" },
+      { id: "md2", name: "GATIQ-CAN", desc: "SM GATIQ AIS140 4G CAN-OBD", mfg: "SM GATIQ Pvt Ltd" },
+      { id: "md3", name: "GAGAN01", desc: "GAGAN01 OBD CGM", mfg: "Roadpoint Ltd" },
+      { id: "md4", name: "FMB920", desc: "FMB920 Tracker", mfg: "Teltonika" }
+    ],
+    imports: [],
+    kyc: [],
+    rma: [],
+    settings: { min140: 10, minCAN: 10, minPCB: 0 }
+  };
+
+  let devFilter = "all", simFilter = "all", expFilter = "all", actId = null, cmdId = null, editId = null, certId = null, editUserId = null, page = "dashboard";
+  let certImgs = { vimg: "", dimg: "" }, me = null, mmType = "";
+
+  const PERMS = [
+    { g: "Total PCB", items: [["pcb.add", "Add PCB / Bulk Upload"], ["pcb.view", "View PCB Details"], ["pcb.delete", "Delete PCB"]] },
+    { g: "Devices & Masters", items: [["device.view", "View Device List"], ["device.add", "Add Device / Bulk Upload"], ["device.edit", "Edit Device"], ["device.delete", "Delete Device"], ["device.certificate", "Installation Certificate"]] },
+    { g: "SIM / Activation", items: [["sim.view", "View SIM / Activation"], ["sim.activate", "Activation / Topup Request"], ["sim.command", "Send Command"]] },
+    { g: "Administration", items: [["users.manage", "Create / Manage Users"]] }
+  ];
+  const ALL_KEYS = PERMS.flatMap(g => g.items.map(i => i[0]));
+  const TYPE_DEFAULT = { Admin: ALL_KEYS, User: ["pcb.view", "device.view", "sim.view"] };
+  const can = k => !!me && (me.type === "Super Admin" || (me.perms || []).includes(k));
+  const canAny = s => String(s).split("|").some(can);
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const clean = v => String(v == null ? "" : v).trim();
+  const pad = n => String(n).padStart(2, "0");
+  const iso = d => d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+  const today = () => iso(new Date());
+  const fmtD = s => s ? s.split("-").reverse().join("/") : "-";
+  const newId = () => "id" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const count = a => a.reduce((t, x) => t + (Number(x.qty) || 1), 0);
+
+  function isValidIMEI(imei){
+    const v = clean(imei);
+    if(!/^\d{15}$/.test(v)) return false;
+    let sum = 0;
+    for(let i = 0; i < 15; i++){
+      let d = v.charCodeAt(i) - 48;
+      if(i % 2 === 1){ d *= 2; if(d > 9) d -= 9; }
+      sum += d;
+    }
+    return sum % 10 === 0;
+  }
+  function imeiError(imei){
+    const v = clean(imei);
+    if(!/^\d{15}$/.test(v)) return "must be 15 digits";
+    if(!isValidIMEI(v)) return "fails Luhn checksum";
+    return "";
+  }
+  function addMonths(dateStr, n){
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const t = new Date(y, m - 1 + n, 1);
+    t.setDate(Math.min(d, new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate()));
+    return iso(t);
+  }
+  function normDate(v){
+    v = clean(v);
+    let m = v.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);
+    if(m) return m[1] + "-" + pad(m[2]) + "-" + pad(m[3]);
+    m = v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
+    if(m) return m[3] + "-" + pad(m[2]) + "-" + pad(m[1]);
+    return "";
+  }
+
+  function load(){
+    try{
+      const s = JSON.parse(localStorage.getItem(KEY));
+      if(s) Object.assign(db, s);
+    }catch(e){}
+  }
+  let toastTimer;
+  function toast(msg, bad){
+    const t = $("toast"); t.textContent = msg; t.className = "toast show" + (bad ? " bad" : "");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+    catch(e){ toast("Storage full!", true); return false; }
+  }
+  const byModel = m => count(db.devices.filter(d => d.model === m));
+  const devById = id => db.devices.find(d => d.id === id);
+  function statusOf(d){
+    if(!d.expiry) return "inactive";
+    return d.expiry < today() ? "expired" : "active";
+  }
+  const STATUS_LABEL = { active: "Active", inactive: "Inactive", expired: "Expired" };
+
+  async function hashes(pw){
+    let h = 5381; for(const c of "gatiq|" + pw) h = ((h << 5) + h + c.charCodeAt(0)) | 0;
+    return ["x:" + (h >>> 0).toString(16)];
+  }
+
+  function login(u){
+    me = u;
+    try{ sessionStorage.setItem(SESSION_KEY, u.id); }catch(e){}
+    document.body.classList.remove("locked");
+    $("lg-err").hidden = true; $("lg-form").reset();
+    $("me-name").textContent = u.name || u.id;
+    $("me-role").textContent = u.type;
+    $("me-av").textContent = (u.name || u.id).charAt(0).toUpperCase();
+    $("tb-name").textContent = u.name || u.id;
+    $("tb-av").textContent = (u.name || u.id).charAt(0).toUpperCase();
+    log("Login", u.id); save(); applyNav(); populateDropdowns(); render(); show("dashboard");
+  }
+  function logout(){
+    me = null;
+    try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
+    document.body.classList.add("locked");
+  }
+  function applyNav(){
+    document.querySelectorAll("[data-need]").forEach(el => { el.hidden = !canAny(el.dataset.need); });
+  }
+  $("lg-form").onsubmit = async e => {
+    e.preventDefault();
+    const id = clean($("lg-id").value), pw = $("lg-pw").value;
+    if(id.toLowerCase() === SUPER.id.toLowerCase() && pw === SUPER.pw){
+      login({ id: SUPER.id, name: SUPER.name, type: "Super Admin", perms: [] }); return;
+    }
+    const u = db.users.find(x => x.id.toLowerCase() === id.toLowerCase());
+    if(u && (await hashes(pw)).includes(u.pw)){ login(u); return; }
+    const er = $("lg-err"); er.hidden = false; er.textContent = "Wrong User ID or Password.";
+  };
+  $("logout").onclick = logout;
+
+  function show(p){
+    page = p;
+    const names = {
+      dashboard: "Device Statistics", orgs: "Organizations", "pcb-add": "Add PCB", "pcb-list": "PCB Details",
+      devices: "Device Details", "bulk-uploader": "Import Device", "request-list": "Request List",
+      "sim-providers": "Sim Service Providers", manufacturers: "Device Manufacturers", models: "Device Models",
+      "user-kyc": "User KYC", "return-repair": "Return / Repair Devices", sim: "Device Topup & Activation",
+      "rep-expiry": "Device Expiry Report", "rep-email": "Email Log Report", "rep-syserr": "System Error Report",
+      "rep-kyclog": "KYC Edit Audit Log", "rep-sms": "SMS Report", "rep-validity": "Validity Report",
+      users: "Users", audit: "Activity Log"
+    };
+    $("tb-crumb").textContent = names[p] || p;
+    document.querySelectorAll(".page").forEach(el => el.classList.toggle("show", el.id === "page-" + p));
+    document.querySelectorAll("nav button[data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === p));
+    render();
+  }
+
+  document.querySelectorAll("[data-grp]").forEach(btn => {
+    btn.onclick = () => $(btn.dataset.grp).classList.toggle("open");
+  });
+
+  const openModal = id => $(id).classList.add("open");
+  const closeModal = id => $(id).classList.remove("open");
+  function showMsg(id, html, ok){
+    const m = $(id); m.hidden = false; m.className = "msg " + (ok ? "ok" : "err"); m.innerHTML = html;
+  }
+
+  function populateDropdowns(){
+    $("tb-org-filter").innerHTML = '<option value="">--Select Organization--</option>' + db.orgs.map(o => `<option value="${esc(o.name)}">${esc(o.name)}</option>`).join("");
+    $("tb-branch-filter").innerHTML = '<option value="">--Select Branch--</option>' + [...new Set(db.orgs.map(o => o.branch))].map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
+    $("dev-prov-filter").innerHTML = '<option value="all">-- Select --</option>' + db.providers.map(p => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join("");
+    $("dev-model").innerHTML = db.models.map(m => `<option value="${esc(m.name)}">${esc(m.name)}</option>`).join("");
+    $("e-model").innerHTML = db.models.map(m => `<option value="${esc(m.name)}">${esc(m.name)}</option>`).join("");
+  }
+
+  function render(){
+    if(!me) return;
+    renderDash();
+    renderPCB();
+    renderDevices();
+    renderSim();
+    renderOrgs();
+    renderImports();
+    renderRequests();
+    renderMasters();
+    renderExpiryReport();
+    renderOtherReports();
+    if(page === "users") renderUsers();
+  }
+
+  function renderDevices(){
+    const dq = clean($("dev-search").value).toLowerCase();
+    const sf = $("dev-sim-filter").value;
+    const pf = $("dev-prov-filter").value;
+    const mf = clean($("dev-map-filter").value).toLowerCase();
+    const orgF = $("tb-org-filter").value;
+
+    const drows = db.devices.filter(r => {
+      if(devFilter !== "all" && r.model !== devFilter) return false;
+      if(sf !== "all" && statusOf(r) !== sf) return false;
+      if(pf !== "all" && (r.provider || "").toLowerCase() !== pf.toLowerCase()) return false;
+      if(orgF && (r.sellTo || "") !== orgF) return false;
+      if(mf && !(r.mappingId || "").toLowerCase().includes(mf)) return false;
+      if(dq && ![r.imei, r.uid, r.iccid, r.bill, r.sellTo, r.projects].join(" ").toLowerCase().includes(dq)) return false;
+      return true;
+    });
+
+    $("dev-body").innerHTML = drows.length
+      ? drows.map((r, n) => {
+          const st = statusOf(r);
+          const dot = st === "active" ? "#16b57e" : (st === "expired" ? "#ef4444" : "#94a3b8");
+          const projs = (r.projects || "AIS140").split(/[,|]/).map(x => clean(x)).filter(Boolean).map(p => `<span class="pill-blue">${esc(p)}</span>`).join("");
+          return `<tr>
+            <td>${n+1}</td>
+            <td><input type="checkbox" class="dev-chk" value="${r.id}"></td>
+            <td style="white-space:normal;max-width:160px;font-weight:500">${esc(r.sellTo || "SM GATIQ Pvt Ltd")}</td>
+            <td class="mono"><span style="color:${dot}">●</span> <span style="color:#0284c7">${esc(r.imei || "-")}</span></td>
+            <td style="white-space:normal;max-width:200px">${projs}</td>
+            <td class="mono" style="color:#16a34a;font-weight:600">${esc(r.iccid || "-")}</td>
+            <td class="mono">${esc(r.uid || "-")}</td>
+            <td>${fmtD(r.date)}</td>
+            <td><span class="badge ${r.model === "GATIQ-140" ? "b140" : "bcan"}">${esc(r.model)}</span></td>
+            <td class="mono" style="font-size:11.5px">${esc(r.sim1 || "-")}<br>${esc(r.sim2 || "-")}</td>
+            <td><span class="badge s-${st}">${STATUS_LABEL[st]}</span></td>
+            <td><div class="acts">
+              ${can("device.certificate") ? `<button class="btn sm" data-act="cert" data-id="${r.id}" title="Certificate">📄</button>` : ""}
+              ${can("device.edit") ? `<button class="ic-btn ed" data-act="edit-dev" data-id="${r.id}" title="Edit">✎</button>` : ""}
+              ${can("device.delete") ? `<button class="ic-btn dl" data-act="del-dev" data-id="${r.id}" title="Delete">🗑</button>` : ""}
+            </div></td>
+          </tr>`;
+        }).join("")
+      : `<tr><td colspan="12" class="empty">No device found. Click "Create" or use "Bulk Uploader".</td></tr>`;
+  }
+
+  function bulkDevAction(type){
+    const ids = Array.from(document.querySelectorAll(".dev-chk:checked")).map(c => c.value);
+    if(!ids.length){ toast("Please select at least one device checkbox.", true); return; }
+    if(type === "delete"){
+      if(!confirm("Delete " + ids.length + " selected device(s)?")) return;
+      db.devices = db.devices.filter(d => !ids.includes(d.id));
+      log("Bulk delete devices", ids.length + " removed"); save(); render(); toast("Deleted " + ids.length + " devices");
+    } else if(type === "allocate"){
+      const org = prompt("Enter Organization Name to allocate:", db.orgs[0]?.name || "SM GATIQ Pvt Ltd");
+      if(!org) return;
+      db.devices.forEach(d => { if(ids.includes(d.id)) d.sellTo = org; });
+      log("Allocate devices", ids.length + " → " + org); save(); render(); toast("Allocated to " + org);
+    } else if(type === "request"){
+      ids.forEach(id => {
+        const d = devById(id);
+        if(d) db.acts.unshift({ id: newId(), dev: d.id, imei: d.imei || d.iccid, org: d.sellTo || "SM GATIQ Pvt Ltd", type: "Activation", months: 12, date: today(), status: "Success", by: me.id, approvedBy: "OPS Admin" });
+      });
+      log("Request activation", ids.length + " devices"); save(); render(); toast("Activation requested for " + ids.length + " devices");
+    }
+  }
+
+  function renderImports(){
+    const q = clean($("imp-search").value).toLowerCase();
+    const list = db.imports.filter(x => !q || [x.file, x.mapId, x.by].join(" ").toLowerCase().includes(q));
+    $("imp-body").innerHTML = list.length
+      ? list.map((r, i) => `<tr>
+          <td>${i+1}</td>
+          <td>${esc(r.file)}</td>
+          <td>${r.total}</td>
+          <td><span class="box-num">${r.success}</span></td>
+          <td><span class="box-num err">${r.failed}</span></td>
+          <td class="mono">${esc(r.mapId)}</td>
+          <td>${fmtD(r.date)}</td>
+          <td>${esc(r.by)}</td>
+          <td><button class="ic-btn dl" onclick="db.imports.splice(${i},1);save();renderImports()">🗑</button></td>
+        </tr>`).join("")
+      : `<tr><td colspan="9" class="empty">No import history yet. Upload a CSV or paste rows above.</td></tr>`;
+  }
+
+  function renderRequests(){
+    const tf = $("req-type-filter").value;
+    const df = $("req-date-filter").value;
+    const q = (clean($("req-q-filter").value) || clean($("req-search").value)).toLowerCase();
+
+    const list = db.acts.filter(a => {
+      if(tf !== "all" && a.type !== tf) return false;
+      if(df && a.date !== df) return false;
+      if(q && ![a.imei, a.org, a.by, a.type].join(" ").toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    $("rq-tot").textContent = db.acts.length;
+    $("rq-pend").textContent = db.acts.filter(a => a.status === "Pending").length;
+    $("rq-app").textContent = db.acts.filter(a => a.status === "Success").length;
+    $("rq-comp").textContent = db.acts.filter(a => a.status === "Success").length;
+
+    let lastOrg = null, html = "";
+    list.forEach((a, idx) => {
+      const org = a.org || "SM GATIQ Pvt Ltd";
+      if(org !== lastOrg){
+        html += `<tr class="grp-row"><td colspan="10"><span class="grp-tag">${esc(org)}</span></td></tr>`;
+        lastOrg = org;
+      }
+      html += `<tr>
+        <td>${idx+1}</td>
+        <td><b>${esc(a.type)}</b></td>
+        <td class="mono">${esc(a.imei || "-")}</td>
+        <td>${fmtD(a.date)}</td>
+        <td>${esc(a.by || me.id)}</td>
+        <td>${a.months ? a.months + " Months" : "-"}</td>
+        <td><span class="badge s-active">${esc(a.status || "Success")}</span></td>
+        <td><span class="box-num">1</span></td>
+        <td>${esc(a.approvedBy || "OPS Admin")}</td>
+        <td><button class="btn indigo sm" onclick="toast('Request Verified: ${esc(a.imei)}')">⚙ ▼</button></td>
+      </tr>`;
+    });
+    $("req-body").innerHTML = html || `<tr><td colspan="10" class="empty">No activation/topup requests found.</td></tr>`;
+  }
+
+  function renderOrgs(){
+    const q = clean($("org-search").value).toLowerCase();
+    const rows = db.orgs.filter(o => !q || [o.name, o.branch, o.projects].join(" ").toLowerCase().includes(q));
+    $("org-body").innerHTML = rows.map((o, i) => `<tr>
+      <td>${i+1}</td><td><b>${esc(o.name)}</b></td><td>${esc(o.branch)}</td><td>${esc(o.projects)}</td><td>${esc(o.contact || "-")}</td>
+      <td><button class="ic-btn dl" onclick="db.orgs.splice(${i},1);save();populateDropdowns();renderOrgs()">🗑</button></td>
+    </tr>`).join("");
+  }
+
+  function renderMasters(){
+    const pq = clean($("prov-search").value).toLowerCase();
+    $("prov-body").innerHTML = db.providers.filter(p => !pq || p.name.toLowerCase().includes(pq)).map((p, i) => `<tr>
+      <td>${i+1}</td><td>${esc(p.name)}</td><td>${esc(p.desc)}</td>
+      <td><button class="ic-btn dl" onclick="db.providers.splice(${i},1);save();populateDropdowns();renderMasters()">🗑</button></td>
+    </tr>`).join("");
+
+    const mq = clean($("mfg-search").value).toLowerCase();
+    $("mfg-body").innerHTML = db.manufacturers.filter(m => !mq || m.name.toLowerCase().includes(mq)).map((m, i) => `<tr>
+      <td>${i+1}</td><td>${esc(m.name)}</td><td>${esc(m.desc)}</td>
+      <td><button class="ic-btn dl" onclick="db.manufacturers.splice(${i},1);save();renderMasters()">🗑</button></td>
+    </tr>`).join("");
+
+    const mdq = clean($("mod-search").value).toLowerCase();
+    $("mod-body").innerHTML = db.models.filter(m => !mdq || m.name.toLowerCase().includes(mdq)).map((m, i) => `<tr>
+      <td>${i+1}</td><td><b>${esc(m.name)}</b></td><td>${esc(m.desc)}</td><td>${esc(m.mfg)}</td>
+      <td><button class="ic-btn dl" onclick="db.models.splice(${i},1);save();populateDropdowns();renderMasters()">🗑</button></td>
+    </tr>`).join("");
+
+    $("kyc-body").innerHTML = db.kyc.length
+      ? db.kyc.map((k, i) => `<tr><td>${i+1}</td><td>${esc(k.name)}</td><td>${esc(k.mobile)}</td><td>${esc(k.veh)}</td><td class="mono">${esc(k.imei)}</td><td><span class="badge s-active">Verified</span></td><td>${fmtD(k.date)}</td></tr>`).join("")
+      : `<tr><td colspan="7" class="empty">No KYC records yet.</td></tr>`;
+
+    $("rma-body").innerHTML = db.rma.length
+      ? db.rma.map((r, i) => `<tr><td>${i+1}</td><td class="mono">${esc(r.imei)}</td><td>${esc(r.org)}</td><td>${esc(r.issue)}</td><td><span class="badge bcan">${esc(r.status)}</span></td><td>${fmtD(r.date)}</td><td><button class="btn sm green" onclick="db.rma[${i}].status='Repaired';save();renderMasters()">Mark Repaired</button></td></tr>`).join("")
+      : `<tr><td colspan="7" class="empty">No Return/Repair entries yet.</td></tr>`;
+  }
+
+  function openMasterModal(type){
+    mmType = type;
+    const forms = {
+      org: ["Create Organization", `<label>Organization Name</label><input id="mm-1" required><label style="margin-top:8px">Branch</label><input id="mm-2" required><label style="margin-top:8px">Projects</label><input id="mm-3" placeholder="e.g. AIS140, RTO"><label style="margin-top:8px">Contact</label><input id="mm-4">`],
+      provider: ["Create SIM Provider", `<label>Provider Name</label><input id="mm-1" required><label style="margin-top:8px">Description</label><input id="mm-2" required>`],
+      manufacturer: ["Create Manufacturer", `<label>Manufacturer Name</label><input id="mm-1" required><label style="margin-top:8px">Description / Code</label><input id="mm-2" required>`],
+      model: ["Create Device Model", `<label>Model Name</label><input id="mm-1" required><label style="margin-top:8px">Description</label><input id="mm-2" required><label style="margin-top:8px">Manufacturer</label><input id="mm-3" value="SM GATIQ Pvt Ltd">`],
+      kyc: ["Add User KYC", `<label>Customer Name</label><input id="mm-1" required><label style="margin-top:8px">Mobile</label><input id="mm-2" required><label style="margin-top:8px">Vehicle Number</label><input id="mm-3" required><label style="margin-top:8px">Device IMEI</label><input id="mm-4" required>`],
+      rma: ["Log Return / Repair Device", `<label>Device IMEI</label><input id="mm-1" required><label style="margin-top:8px">Organization</label><input id="mm-2" required><label style="margin-top:8px">Issue Description</label><input id="mm-3" required>`]
+    };
+    $("mm-title").textContent = forms[type][0];
+    $("mm-fields").innerHTML = forms[type][1];
+    openModal("master-modal");
+  }
+
+  $("mm-form").onsubmit = e => {
+    e.preventDefault();
+    const v1 = clean($("mm-1")?.value), v2 = clean($("mm-2")?.value), v3 = clean($("mm-3")?.value), v4 = clean($("mm-4")?.value);
+    if(mmType === "org") db.orgs.push({ id: newId(), name: v1, branch: v2, projects: v3, contact: v4 });
+    if(mmType === "provider") db.providers.push({ id: newId(), name: v1, desc: v2 });
+    if(mmType === "manufacturer") db.manufacturers.push({ id: newId(), name: v1, desc: v2 });
+    if(mmType === "model") db.models.push({ id: newId(), name: v1, desc: v2, mfg: v3 });
+    if(mmType === "kyc"){ db.kyc.push({ name: v1, mobile: v2, veh: v3, imei: v4, date: today() }); log("KYC Added", v1 + " (" + v4 + ")"); }
+    if(mmType === "rma"){ db.rma.push({ imei: v1, org: v2, issue: v3, status: "Under Repair", date: today() }); log("RMA Logged", v1); }
+    save(); populateDropdowns(); render(); closeModal("master-modal"); toast("Saved successfully");
+  };
+
+  function renderExpiryReport(){
+    const T = today(), dleft = d => Math.ceil((new Date(d) - new Date(T)) / 864e5);
+    let expd = 0, w7 = 0, w30 = 0, w30p = 0;
+    db.devices.forEach(d => {
+      const s = statusOf(d);
+      if(s === "expired") expd++;
+      else if(s === "active"){
+        const l = dleft(d.expiry);
+        if(l <= 7) w7++;
+        else if(l <= 30) w30++;
+        else w30p++;
+      }
+    });
+    $("rep-g-exp").textContent = expd;
+    $("rep-g-7").textContent = w7;
+    $("rep-g-30").textContent = w30;
+    $("rep-g-30p").textContent = w30p;
+
+    const q = clean($("exp-rep-search").value).toLowerCase();
+    const rows = db.devices.filter(d => {
+      const s = statusOf(d), l = d.expiry ? dleft(d.expiry) : 999;
+      if(expFilter === "expired" && s !== "expired") return false;
+      if(expFilter === "7" && !(s === "active" && l <= 7)) return false;
+      if(expFilter === "30" && !(s === "active" && l > 7 && l <= 30)) return false;
+      if(expFilter === "30p" && !(s === "active" && l > 30)) return false;
+      if(q && ![d.sellTo, d.branch, d.iccid, d.imei, d.provider, d.sim1, d.sim2].join(" ").toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    $("exp-rep-body").innerHTML = rows.length
+      ? rows.map((r, i) => `<tr>
+          <td>${i+1}</td>
+          <td>${esc(r.sellTo || "SM GATIQ Pvt Ltd")}</td>
+          <td>${esc(r.branch || "Ahmedabad")}</td>
+          <td class="mono">${esc(r.iccid || "-")}</td>
+          <td class="mono">${esc(r.imei || "-")}</td>
+          <td>${esc(r.provider || "Taisys")}</td>
+          <td>${esc(r.s1prov || "Airtel")}</td>
+          <td class="mono">${esc(r.sim1 || "-")}</td>
+          <td>${esc(r.s2prov || "BSNL")}</td>
+          <td class="mono">${esc(r.sim2 || "-")}</td>
+          <td>${fmtD(r.actDate)}</td>
+          <td>${fmtD(r.expiry)}</td>
+        </tr>`).join("")
+      : `<tr><td colspan="12" class="empty">No device records match this filter.</td></tr>`;
+  }
+
+  function renderOtherReports(){
+    $("rep-email-body").innerHTML = db.acts.slice(0, 30).map((a, i) => `<tr><td>${i+1}</td><td>${fmtD(a.date)}</td><td>admin@smgatiq.com</td><td>${esc(a.type)} Alert - ${esc(a.imei)}</td><td><span class="badge s-active">Sent</span></td></tr>`).join("") || `<tr><td colspan="5" class="empty">No email logs</td></tr>`;
+    $("rep-syserr-body").innerHTML = `<tr><td colspan="5" class="empty">0 System Errors · All services operational</td></tr>`;
+    $("rep-kyclog-body").innerHTML = db.audit.filter(a => a.act.includes("KYC")).map((a, i) => `<tr><td>${i+1}</td><td>${fmtT(a.at)}</td><td>${esc(a.by)}</td><td>${esc(a.act)}</td><td>${esc(a.detail)}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">No KYC edit logs</td></tr>`;
+    $("rep-sms-body").innerHTML = db.cmds.map((c, i) => `<tr><td>${i+1}</td><td>${esc(c.time)}</td><td class="mono">${esc(devById(c.dev)?.imei || "-")}</td><td class="mono">${esc(c.text)}</td><td><span class="badge s-active">Delivered</span></td></tr>`).join("") || `<tr><td colspan="5" class="empty">No SMS/Command logs</td></tr>`;
+    const T = today();
+    $("rep-val-body").innerHTML = db.devices.map((d, i) => {
+      const left = d.expiry ? Math.ceil((new Date(d.expiry) - new Date(T)) / 864e5) : "-";
+      return `<tr><td>${i+1}</td><td class="mono">${esc(d.imei||"-")}</td><td class="mono">${esc(d.iccid||"-")}</td><td>${esc(d.sellTo||"-")}</td><td>${fmtD(d.actDate)}</td><td>${fmtD(d.expiry)}</td><td><b>${left}</b></td></tr>`;
+    }).join("") || `<tr><td colspan="7" class="empty">No validity records</td></tr>`;
+  }
+
+  function exportTable(tableId, type){
+    const tbl = $(tableId); if(!tbl) return;
+    const rows = Array.from(tbl.querySelectorAll("tr")).map(tr =>
+      Array.from(tr.querySelectorAll("th,td")).map(td => '"' + td.innerText.replace(/\n/g, " ").replace(/"/g, '""').trim() + '"').join(",")
+    ).join("\n");
+    const ext = type === "excel" ? "xls" : "csv";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([rows], { type: "text/csv;charset=utf-8;" }));
+    a.download = tableId + "_" + today() + "." + ext;
+    a.click();
+    toast("Exported " + ext.toUpperCase());
+  }
+
+  const PST = ["Received", "Testing", "Passed", "Failed", "Ready Device", "Dispatched", "Returned", "Scrap"];
+  const PCOL = { Received: "#38bdf8", Testing: "#f59e0b", Passed: "#22c55e", Failed: "#ef4444", "Ready Device": "#10b981", Dispatched: "#6366f1", Returned: "#f97316", Scrap: "#8fa0c2" };
+  let pcbFilter = "all", pstIdx = null;
+  const livePcb = () => db.pcb.filter(p => !p.archived);
+  const stamp = (status, note) => ({ status, at: new Date().toISOString(), by: me ? me.id : "-", note: note || "" });
+  const fmtT = s => { const d = new Date(s); return isNaN(d) ? "-" : fmtD(iso(d)) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+  function log(act, detail){ db.audit.unshift({ at: new Date().toISOString(), by: me ? me.id : "-", act, detail: detail || "" }); }
+
+  $("pcb-filter").innerHTML = '<option value="all">All (active)</option>' + PST.map(s => `<option>${s}</option>`).join("") + '<option value="Archived">🗄 Archived</option>';
+  $("pcb-filter").onchange = () => { pcbFilter = $("pcb-filter").value; renderPCB(); };
+
+  function renderPCB(){
+    const pcb = count(livePcb());
+    $("pcb-total").textContent = pcb; $("pcb-total2").textContent = pcb;
+    const q = clean($("pcb-search").value).toLowerCase();
+    const prow = db.pcb.map((r, i) => ({...r, i})).filter(r => (pcbFilter === "Archived" ? r.archived : (!r.archived && (pcbFilter === "all" || r.status === pcbFilter))) && (!q || [r.imei, r.bill, r.status].join(" ").toLowerCase().includes(q)));
+    $("pcb-body").innerHTML = prow.length
+      ? prow.map((r, n) => { const h = (r.hist || []).slice(-1)[0] || {}, c = PCOL[r.status] || "#8fa0c2";
+          return `<tr><td>${n+1}</td><td class="mono">${esc(r.imei || "-")}</td><td>${esc(r.date || "-")}</td><td>${esc(r.bill || "-")}</td>
+          <td><span class="badge" style="background:color-mix(in srgb,${c} 16%,transparent);color:${c}">${esc(r.status)}</span></td>
+          <td>${fmtT(h.at)} · ${esc(h.by || "-")}</td>
+          <td><div class="acts">${r.archived
+            ? `<button class="btn sm green" data-act="pcb-restore" data-i="${r.i}">↩ Restore</button>`
+            : `<button class="btn sm" data-act="pcb-status" data-i="${r.i}">Status</button><button class="btn sm ghost" data-act="pcb-hist" data-i="${r.i}">History</button><button class="btn sm del outline" data-act="pcb-arch" data-i="${r.i}">Archive</button>`}</div></td></tr>`; }).join("")
+      : `<tr><td colspan="7" class="empty">No PCB found</td></tr>`;
+  }
+
+  function renderDash(){
+    const L = livePcb(), cnt = s => count(L.filter(p => p.status === s));
+    const pcb = count(L), d140 = byModel("GATIQ-140"), dcan = byModel("GATIQ-CAN"), ready = d140 + dcan, set = db.settings;
+    const disp = cnt("Dispatched") + count(db.devices.filter(d => clean(d.sellTo)));
+    const T = today(), dleft = d => Math.ceil((new Date(d) - new Date(T)) / 864e5);
+    let act = 0, expd = 0; const within = { 30: 0, 15: 0, 7: 0, 3: 0, 1: 0 };
+    db.devices.forEach(d => { const s = statusOf(d);
+      if(s === "active"){ act++; const l = dleft(d.expiry); Object.keys(within).forEach(k => { if(l <= k) within[k]++; }); }
+      if(s === "expired") expd++; });
+    const low = [];
+    if(set.min140 > 0 && d140 < set.min140) low.push("140: " + d140 + "/" + set.min140);
+    if(set.minCAN > 0 && dcan < set.minCAN) low.push("CAN: " + dcan + "/" + set.minCAN);
+    $("d-date").textContent = fmtD(T);
+    $("g-exp").textContent = expd; $("g-7").textContent = within[7]; $("g-30").textContent = within[30] - within[7]; $("g-30p").textContent = act - within[30];
+    const bell = $("tb-bell"); bell.textContent = low.length; bell.hidden = !low.length;
+    $("d-pcb").textContent = pcb; $("d-ready").textContent = ready; $("d-ready-s").textContent = "140: " + d140 + " · CAN: " + dcan;
+    $("d-disp").textContent = disp; $("d-fault").textContent = cnt("Failed");
+    $("d-simact").textContent = act; $("d-simact-s").textContent = expd + " expired";
+    $("d-simexp").textContent = within[7]; $("d-simexp-s").textContent = "30 days: " + within[30];
+    $("d-low").textContent = low.length; $("d-low-s").textContent = low.length ? low.join(" · ") : "All stock OK";
+    const mx = Math.max(1, ...PST.map(cnt));
+    $("d-life").innerHTML = PST.map(s => `<div class="dr" style="--c:${PCOL[s]}"><span class="t">${s}</span><span class="b"><i style="width:${cnt(s)/mx*100}%"></i></span><span class="v">${cnt(s)}</span></div>`).join("");
+    const share = n => ready ? Math.round(n / ready * 100) : 0;
+    $("d-stock").innerHTML = [["GATIQ-140", d140, "#22c55e"], ["GATIQ-CAN", dcan, "#f59e0b"]].map(([m, n, c]) =>
+      `<div class="dr" style="--c:${c};flex-wrap:wrap"><span class="t" style="width:auto;flex:1"><b>${m}</b></span><span class="v" style="width:auto">${n} (${share(n)}%)</span><span class="b" style="flex-basis:100%"><i style="width:${share(n)}%"></i></span></div>`).join("");
+    const emx = Math.max(1, within[30]);
+    $("d-exp").innerHTML = [30, 15, 7, 3, 1].map(k => `<div class="dr" style="--c:${k <= 7 ? "#ef4444" : "#f59e0b"}"><span class="t">${k} Days</span><span class="b"><i style="width:${within[k]/emx*100}%"></i></span><span class="v">${within[k]}</span></div>`).join("");
+    $("d-act").innerHTML = db.audit.slice(0, 6).map(a => `<div class="da">${fmtT(a.at)} · <b>${esc(a.by)}</b> ${esc(a.act)} ${esc(a.detail)}</div>`).join("") || '<div class="da">No activity yet</div>';
+    $("audit-body").innerHTML = db.audit.slice(0, 300).map(a => `<tr><td>${fmtT(a.at)}</td><td>${esc(a.by)}</td><td>${esc(a.act)}</td><td class="mono">${esc(a.detail)}</td></tr>`).join("");
+  }
+
+  function renderSim(){
+    const st = { active: 0, inactive: 0, expired: 0 };
+    db.devices.forEach(d => { st[statusOf(d)]++; });
+    $("sim-active").textContent = st.active; $("sim-inactive").textContent = st.inactive; $("sim-expired").textContent = st.expired;
+    const sq = clean($("sim-search").value).toLowerCase();
+    const srows = db.devices.filter(r => (simFilter === "all" || statusOf(r) === simFilter) && (!sq || [r.imei, r.uid, r.iccid].join(" ").toLowerCase().includes(sq)));
+    $("sim-body").innerHTML = srows.length
+      ? srows.map((r, n) => { const s = statusOf(r); return `<tr>
+          <td>${n+1}</td><td class="mono">${esc(r.imei || "-")}</td><td class="mono">${esc(r.uid || "-")}</td><td class="mono">${esc(r.iccid || "-")}</td>
+          <td><span class="badge s-${s}">${STATUS_LABEL[s]}</span></td><td>${esc(r.actDate || "-")}</td><td>${esc(r.expiry || "-")}</td>
+          <td><div class="acts">
+            <button class="btn sm green" data-act="act-req" data-id="${r.id}">Topup / Activate</button>
+            <button class="btn sm ghost" data-act="send-cmd" data-id="${r.id}">Send Command</button>
+          </div></td></tr>`; }).join("")
+      : `<tr><td colspan="8" class="empty">No device found</td></tr>`;
+  }
+
+  $("pcb-form").onsubmit = e => {
+    e.preventDefault();
+    const r = { imei: clean($("pcb-imei").value), bill: clean($("pcb-bill").value), date: $("pcb-date").value, qty: 1, status: "Received", hist: [stamp("Received")] };
+    const ierr = imeiError(r.imei);
+    if(ierr){ alert("Invalid IMEI: " + ierr); return; }
+    if(db.pcb.some(x => x.imei === r.imei)){ alert("Duplicate IMEI"); return; }
+    db.pcb.push(r); log("PCB added", r.imei); save(); e.target.reset(); $("pcb-date").value = today(); render(); toast("PCB added");
+  };
+  $("pcb-search").oninput = renderPCB;
+  $("pcb-bulk-go").onclick = () => {
+    const lines = $("pcb-bulk-text").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    let added = 0;
+    lines.forEach(l => {
+      const [imei, bill, dt] = l.split(/[,;	]/).map(clean);
+      if(isValidIMEI(imei) && !db.pcb.some(x => x.imei === imei)){
+        db.pcb.push({ imei, bill: bill || "", date: normDate(dt) || today(), qty: 1, status: "Received", hist: [stamp("Received")] });
+        added++;
+      }
+    });
+    if(added){ log("PCB bulk upload", added + " added"); save(); render(); toast(added + " PCBs uploaded"); $("pcb-bulk-text").value = ""; }
+    else toast("No valid new IMEIs found", true);
+  };
+
+  $("open-dev-modal").onclick = () => { $("dev-date").value = today(); openModal("dev-modal"); };
+  $("dev-form").onsubmit = e => {
+    e.preventDefault();
+    const r = {
+      id: newId(), model: $("dev-model").value, sellTo: clean($("dev-org").value) || "SM GATIQ Pvt Ltd",
+      branch: clean($("dev-branch").value) || "Ahmedabad", projects: clean($("dev-projects").value) || "AIS140",
+      imei: clean($("dev-imei").value), uid: clean($("dev-uid").value), iccid: clean($("dev-iccid").value),
+      provider: clean($("dev-provider").value) || "Taisys", s1prov: clean($("dev-s1prov").value) || "Airtel",
+      sim1: clean($("dev-sim1").value), s2prov: clean($("dev-s2prov").value) || "BSNL", sim2: clean($("dev-sim2").value),
+      bill: clean($("dev-bill").value), date: $("dev-date").value, remark: clean($("dev-remark").value),
+      mappingId: Math.random().toString(16).slice(2, 18), expiry: "", actDate: ""
+    };
+    if(!r.imei && !r.uid && !r.iccid){ alert("Enter IMEI, UID or ICCID"); return; }
+    db.devices.push(r); log("Device created", r.imei || r.uid); save(); e.target.reset(); closeModal("dev-modal"); render(); toast("Device added");
+  };
+
+  $("dev-bulk-file").onchange = () => {
+    const f = $("dev-bulk-file").files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { $("dev-bulk-text").value = String(rd.result); $("dev-bulk-file").dataset.fname = f.name; toast("Loaded: " + f.name); };
+    rd.readAsText(f);
+  };
+  $("dev-bulk-go").onclick = () => {
+    const lines = $("dev-bulk-text").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if(!lines.length){ toast("Nothing to upload", true); return; }
+    const mapId = Array.from({length: 32}, () => Math.floor(Math.random()*16).toString(16)).join("");
+    let ok = 0, fail = 0;
+    lines.forEach(l => {
+      if(/^model/i.test(l)) return;
+      const c = l.split(/[,;	]/).map(clean);
+      const [model, imei, uid, iccid, provider, sim1, sim2, sellTo, bill, dt, projects] = c;
+      if(!imei && !uid && !iccid){ fail++; return; }
+      db.devices.push({
+        id: newId(), model: model || "GATIQ-140", imei, uid, iccid, provider: provider || "Taisys",
+        sim1, sim2, sellTo: sellTo || "SM GATIQ Pvt Ltd", bill, date: normDate(dt) || today(),
+        projects: projects || "AIS140", mappingId: mapId, expiry: "", actDate: ""
+      });
+      ok++;
+    });
+    const fname = $("dev-bulk-file").dataset.fname || ("deviceimport_" + today() + ".xlsx");
+    db.imports.unshift({ file: fname, total: ok + fail, success: ok, failed: fail, mapId, date: today(), by: me.name || me.id });
+    log("Device bulk import", ok + " success, " + fail + " failed");
+    save(); $("dev-bulk-text").value = ""; render();
+    showMsg("dev-bulk-msg", `✅ Imported ${ok} devices (Failed: ${fail}) · Mapping ID: ${mapId}`, ok > 0);
+  };
+  $("dev-bulk-sample").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["Model,IMEI,UID,ICCID,SIM Provider,SIM 1,SIM 2,Organization,Bill Number,Date,Projects\nGATIQ-140,356938035643809,TNOWTNA072415173786,8991102506560047941,Airtel,9000000001,9000000002,Brijlax Motors Pvt Ltd,BILL-101,2026-12-01,RJ Mines|RTO BR\n"], { type: "text/csv" }));
+    a.download = "device_import_template.csv"; a.click();
+  };
+
+  function openEdit(id){
+    const d = devById(id); if(!d) return;
+    editId = id;
+    $("e-model").value = d.model || "GATIQ-140"; $("e-sellto").value = d.sellTo || ""; $("e-branch").value = d.branch || "";
+    $("e-projects").value = d.projects || ""; $("e-imei").value = d.imei || ""; $("e-uid").value = d.uid || "";
+    $("e-iccid").value = d.iccid || ""; $("e-provider").value = d.provider || ""; $("e-sim1").value = d.sim1 || "";
+    $("e-sim2").value = d.sim2 || ""; $("e-bill").value = d.bill || ""; $("e-date").value = d.date || ""; $("e-remark").value = d.remark || "";
+    openModal("edit-modal");
+  }
+  $("edit-form").onsubmit = e => {
+    e.preventDefault();
+    const d = devById(editId); if(!d) return;
+    Object.assign(d, {
+      model: $("e-model").value, sellTo: clean($("e-sellto").value), branch: clean($("e-branch").value),
+      projects: clean($("e-projects").value), imei: clean($("e-imei").value), uid: clean($("e-uid").value),
+      iccid: clean($("e-iccid").value), provider: clean($("e-provider").value), sim1: clean($("e-sim1").value),
+      sim2: clean($("e-sim2").value), bill: clean($("e-bill").value), date: $("e-date").value, remark: clean($("e-remark").value)
+    });
+    save(); render(); closeModal("edit-modal"); toast("Device updated");
+  };
+
+  function readImage(file, key){
+    const rd = new FileReader();
+    rd.onload = () => { certImgs[key] = rd.result; $("pv-" + key).innerHTML = `<img src="${rd.result}">`; };
+    rd.readAsDataURL(file);
+  }
+  $("c-vimg").onchange = e => { if(e.target.files[0]) readImage(e.target.files[0], "vimg"); };
+  $("c-dimg").onchange = e => { if(e.target.files[0]) readImage(e.target.files[0], "dimg"); };
+  function openCert(id){
+    const d = devById(id); if(!d) return;
+    certId = id; const c = d.cert || {};
+    $("c-vehicle").value = c.vehicle || ""; $("c-chassis").value = c.chassis || ""; $("c-date").value = c.fitDate || today();
+    certImgs = { vimg: c.vimg || "", dimg: c.dimg || "" };
+    $("certf-info").innerHTML = `Model: <b>${esc(d.model)}</b> | IMEI: <b>${esc(d.imei||"-")}</b> | UID: <b>${esc(d.uid||"-")}</b>`;
+    openModal("certf-modal");
+  }
+  $("certf-form").onsubmit = e => {
+    e.preventDefault();
+    const d = devById(certId); if(!d) return;
+    d.cert = { vehicle: clean($("c-vehicle").value).toUpperCase(), chassis: clean($("c-chassis").value).toUpperCase(), fitDate: $("c-date").value, vimg: certImgs.vimg, dimg: certImgs.dimg };
+    save();
+    const c = d.cert, no = "GQC-" + c.fitDate.replace(/-/g, "") + "-" + String(d.imei || "000000").slice(-6);
+    const r = (k, v) => `<td class="k">${k}</td><td>${esc(v || "-")}</td>`;
+    $("cert-sheet").innerHTML = `<div class="c-frame"><div class="c-inner">
+      <div class="c-head"><div class="c-brand"><div class="c-logo">G</div><div class="c-co">SM GATIQ PVT LTD</div></div><div class="c-meta">Certificate No.<b>${esc(no)}</b>Date: ${esc(fmtD(c.fitDate))}</div></div>
+      <div class="c-title">DEVICE INSTALLATION CERTIFICATE</div>
+      <p class="c-text">This is to certify that the device described below, supplied by <b>SM GATIQ PVT LTD</b>, has been installed in the vehicle mentioned in this certificate on the fitment date stated.</p>
+      <div class="c-sec">Vehicle Details</div>
+      <table class="c-tbl"><tr>${r("Vehicle Number", c.vehicle)}${r("Chassis Number", c.chassis)}</tr><tr>${r("Fitment Date", fmtD(c.fitDate))}${r("Organization", d.sellTo)}</tr></table>
+      <div class="c-sec">Device Details</div>
+      <table class="c-tbl"><tr>${r("Device Model", d.model)}${r("IMEI", d.imei)}</tr><tr>${r("UID", d.uid)}${r("ICCID", d.iccid)}</tr><tr>${r("SIM 1", d.sim1)}${r("SIM 2", d.sim2)}</tr></table>
+      <div class="c-photos">
+        <div><div class="c-photo">${c.vimg ? `<img src="${c.vimg}">` : `<span class="c-none">No Vehicle Photo</span>`}</div><div class="c-cap">Vehicle Image</div></div>
+        <div><div class="c-photo">${c.dimg ? `<img src="${c.dimg}">` : `<span class="c-none">No Device Photo</span>`}</div><div class="c-cap">Device Image</div></div>
+      </div>
+      <div class="c-sign"><div>Customer Signature</div><div>For SM GATIQ PVT LTD<br>Authorised Signatory</div></div>
+    </div></div>`;
+    closeModal("certf-modal"); openModal("cert-modal");
+  };
+  $("cert-print").onclick = () => window.print();
+  $("cert-edit").onclick = () => { closeModal("cert-modal"); openCert(certId); };
+
+  function openAct(id){
+    const d = devById(id); if(!d) return;
+    actId = id;
+    $("act-info").innerHTML = `IMEI: <b>${esc(d.imei||"-")}</b> | ICCID: <b>${esc(d.iccid||"-")}</b><br>Expiry: <b>${esc(d.expiry||"Not Activated")}</b>`;
+    $("act-choose").hidden = false; $("act-topup").hidden = true; $("act-activation").hidden = true;
+    openModal("act-modal");
+  }
+  $("topup-opts").innerHTML = Array.from({length: 11}, (_, i) => `<button class="btn orange" data-topup="${i+1}" type="button">${i+1} Month${i?"s":""}</button>`).join("");
+  $("activation-opts").innerHTML = `<button class="btn green" data-activation="12" type="button">1 Year</button><button class="btn green" data-activation="24" type="button">2 Years</button>`;
+  $("go-topup").onclick = () => { $("act-choose").hidden = true; $("act-topup").hidden = false; };
+  $("go-activation").onclick = () => { $("act-choose").hidden = true; $("act-activation").hidden = false; };
+  function applyPlan(type, months){
+    const d = devById(actId); if(!d) return;
+    let base = today();
+    if(type === "Top Up" && statusOf(d) === "active") base = d.expiry; else d.actDate = today();
+    d.expiry = addMonths(base, months);
+    db.acts.unshift({ id: newId(), dev: d.id, imei: d.imei || d.iccid, org: d.sellTo || "SM GATIQ Pvt Ltd", type, months, date: today(), status: "Success", by: me.name || me.id, approvedBy: "OPS Admin" });
+    log(type, (d.imei || d.iccid) + " (" + months + "m)");
+    save(); closeModal("act-modal"); render(); toast(type + " done! Expiry: " + d.expiry);
+  }
+
+  function openCmd(id){
+    const d = devById(id); if(!d) return;
+    cmdId = id; $("cmd-info").innerHTML = `IMEI: <b>${esc(d.imei||"-")}</b>`;
+    const list = db.cmds.filter(c => c.dev === id).slice(-5).reverse();
+    $("cmd-history").innerHTML = list.map(c => `<div><b>${esc(c.text)}</b> (${esc(c.time)})</div>`).join("");
+    openModal("cmd-modal");
+  }
+  $("cmd-send").onclick = () => {
+    const text = clean($("cmd-text").value); if(!text) return;
+    db.cmds.push({ dev: cmdId, text, time: new Date().toLocaleString("en-IN") });
+    save(); $("cmd-text").value = ""; closeModal("cmd-modal"); toast("Command sent & logged");
+  };
+
+  function buildPerms(checked){
+    $("perm-box").innerHTML = PERMS.map(g => `<div class="pgroup"><h4>${esc(g.g)}</h4>` +
+      g.items.map(([k, t]) => `<label class="chk"><input type="checkbox" value="${k}" ${checked.includes(k)?"checked":""}> ${esc(t)}</label>`).join("") + `</div>`).join("");
+  }
+  function renderUsers(){
+    const rows = [{ id: SUPER.id, name: SUPER.name, type: "Super Admin", perms: ALL_KEYS, sys: true }].concat(db.users);
+    $("user-body").innerHTML = rows.map((u, n) => `<tr><td>${n+1}</td><td>${esc(u.name)}</td><td class="mono">${esc(u.id)}</td><td><span class="badge ${u.type==="Super Admin"?"t-super":"t-admin"}">${esc(u.type)}</span></td><td>${u.type==="Super Admin"?"Full Access":(u.perms||[]).length+" rights"}</td><td>${u.sys?"-":`<button class="btn sm del" onclick="db.users.splice(${n-1},1);save();renderUsers()">Delete</button>`}</td></tr>`).join("");
+  }
+  $("user-form").onsubmit = async e => {
+    e.preventDefault();
+    const name = clean($("u-name").value), id = clean($("u-id").value), pw = $("u-pw").value, type = $("u-type").value;
+    const perms = Array.from(document.querySelectorAll("#perm-box input:checked")).map(i => i.value);
+    db.users.push({ id, name, type, perms, pw: (await hashes(pw))[0] });
+    save(); e.target.reset(); buildPerms(ALL_KEYS); renderUsers(); toast("User created");
+  };
+
+  document.addEventListener("click", e => {
+    const t = e.target;
+    const nav = t.closest("nav button[data-page]"); if(nav){ show(nav.dataset.page); return; }
+    const go = t.closest("[data-go]"); if(go){ document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open")); show(go.dataset.go); return; }
+    const sc = t.closest("[data-sfilter-card]"); if(sc){ simFilter = sc.dataset.sfilterCard; renderSim(); return; }
+    const sf = t.closest("[data-sfilter]"); if(sf){ simFilter = sf.dataset.sfilter; document.querySelectorAll("[data-sfilter]").forEach(x=>x.classList.toggle("active",x===sf)); renderSim(); return; }
+    const tu = t.closest("[data-topup]"); if(tu){ applyPlan("Top Up", Number(tu.dataset.topup)); return; }
+    const ac = t.closest("[data-activation]"); if(ac){ applyPlan("Activation", Number(ac.dataset.activation)); return; }
+    if(t.closest("[data-back]")){ $("act-choose").hidden = false; $("act-topup").hidden = true; $("act-activation").hidden = true; return; }
+    const cl = t.closest("[data-close]"); if(cl){ cl.closest(".modal").classList.remove("open"); return; }
+    if(t.classList.contains("modal")){ t.classList.remove("open"); return; }
+
+    const b = t.closest("[data-act]"); if(!b) return;
+    const a = b.dataset.act, p = db.pcb[Number(b.dataset.i)];
+    if(a === "del-dev" && confirm("Delete device?")){ db.devices = db.devices.filter(d => d.id !== b.dataset.id); save(); render(); }
+    if(a === "edit-dev") openEdit(b.dataset.id);
+    if(a === "cert") openCert(b.dataset.id);
+    if(a === "act-req") openAct(b.dataset.id);
+    if(a === "send-cmd") openCmd(b.dataset.id);
+    if(a === "pcb-status" && p){
+      pstIdx = Number(b.dataset.i);
+      $("pst-info").textContent = p.imei + " · now: " + p.status;
+      $("pst-sel").innerHTML = PST.filter(s => s !== p.status).map(s => `<option>${s}</option>`).join("");
+      openModal("pst-modal");
+    }
+    if(a === "pcb-hist" && p){
+      $("hist-info").textContent = p.imei;
+      $("hist-body").innerHTML = (p.hist || []).map(h => `<tr><td>${esc(h.status)}</td><td>${fmtT(h.at)}</td><td>${esc(h.by)}</td><td>${esc(h.note || "")}</td></tr>`).join("");
+      openModal("hist-modal");
+    }
+    if(a === "pcb-arch" && p && confirm("Archive PCB?")){ p.archived = true; save(); renderPCB(); }
+    if(a === "pcb-restore" && p){ delete p.archived; save(); renderPCB(); }
+    if(a === "min-stock"){ $("min-140").value = db.settings.min140; $("min-can").value = db.settings.minCAN; $("min-pcb").value = db.settings.minPCB; openModal("min-modal"); }
+  });
+
+  $("pst-save").onclick = () => {
+    const p = db.pcb[pstIdx], s = $("pst-sel").value; if(!p) return;
+    p.status = s; p.hist.push(stamp(s, clean($("pst-note").value)));
+    save(); render(); closeModal("pst-modal"); toast("Status updated");
+  };
+  $("min-save").onclick = () => {
+    db.settings = { min140: +$("min-140").value || 0, minCAN: +$("min-can").value || 0, minPCB: +$("min-pcb").value || 0 };
+    save(); render(); closeModal("min-modal");
+  };
+  $("gs").onkeydown = e => {
+    if(e.key !== "Enter" || !me) return;
+    const q = clean($("gs").value).toLowerCase(); if(!q) return;
+    const rows = [];
+    db.pcb.filter(p => [p.imei, p.bill].join(" ").toLowerCase().includes(q)).forEach(p => rows.push(["PCB", p.imei, p.bill, p.status, "pcb-list"]));
+    db.devices.filter(d => [d.imei, d.uid, d.iccid, d.sellTo].join(" ").toLowerCase().includes(q)).forEach(d => rows.push(["Device", d.imei||d.uid, d.bill, d.sellTo, "devices"]));
+    $("gs-title").textContent = rows.length + " results";
+    $("gs-body").innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="mono">${esc(r[1])}</td><td>${esc(r[2]||"-")}</td><td>${esc(r[3])}</td><td><button class="btn sm ghost" data-go="${r[4]}">Open</button></td></tr>`).join("") || `<tr><td colspan="5" class="empty">Nothing found</td></tr>`;
+    openModal("gs-modal");
+  };
+  $("sim-search").oninput = renderSim;
+  $("tb-org-filter").onchange = renderDevices;
+
+  $("pcb-date").value = today(); $("dev-date").value = today();
+  load(); buildPerms(ALL_KEYS);
+  try{
+    const sid = sessionStorage.getItem(SESSION_KEY);
+    if(sid){
+      if(sid.toLowerCase() === SUPER.id.toLowerCase()) login({ id: SUPER.id, name: SUPER.name, type: "Super Admin", perms: [] });
+      else { const u = db.users.find(x => x.id === sid); if(u) login(u); }
+    }
+  }catch(e){}
+</script>
+</body>
+</html>
