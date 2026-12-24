@@ -435,9 +435,10 @@
       <div class="sub">
         <button data-page="dashboard">Device Statistics</button>
         <button data-page="devices">Devices</button>
-        <button data-page="bulk-uploader">Bulk Uploader</button>
+        <button data-page="bulk-uploader" class="gq-admin">Bulk Uploader</button>
         <button data-page="request-list">Request List</button>
         <button data-page="sim-providers">SIM Provider</button>
+        <button data-page="sim-details">SIM Details</button>
         <button data-page="manufacturers">Manufacturer</button>
         <button data-page="models">Model</button>
         <button data-page="user-kyc">User KYC</button>
@@ -550,8 +551,8 @@
 
       <div class="row-actions" style="margin-bottom:16px;padding-top:12px;border-top:1px solid #eef1f7">
         <button class="btn green sm" type="button" onclick="bulkDevAction('allocate')">Allocate Devices</button>
-        <button class="btn green sm" type="button" onclick="show('bulk-uploader')">Allocate Devices By Upload</button>
-        <button class="btn indigo sm" type="button" onclick="show('bulk-uploader')">Activation by Upload</button>
+        <button class="btn green sm" type="button" data-go="bulk" onclick="show('bulk-uploader')">Allocate Devices By Upload</button>
+        <button class="btn indigo sm" type="button" data-go="bulk" onclick="show('bulk-uploader')">Activation by Upload</button>
         <button class="btn indigo sm" type="button" onclick="bulkDevAction('request')">Request Activation</button>
         <button class="btn del sm" type="button" onclick="bulkDevAction('delete')">Delete Devices</button>
         <button class="btn sm" type="button" onclick="exportTable('dev-tbl','excel')">☁ Export Excel</button>
@@ -585,7 +586,7 @@
       <div><h2>Import Device (Bulk Uploader)</h2><p>Upload Excel/CSV files to import devices in bulk</p></div>
       <div class="row-actions" style="margin:0">
         <button class="btn ghost" id="dev-bulk-sample" type="button" style="border-color:#6366f1;color:#6366f1">Download Import Template</button>
-        <input type="file" id="dev-bulk-file" accept=".csv,.txt,.tsv" style="max-width:240px;padding:7px">
+        <input type="file" id="dev-bulk-file" accept=".xlsx,.xls,.csv,.txt,.tsv" style="max-width:240px;padding:7px">
         <button class="btn" id="dev-bulk-go" type="button">Upload</button>
       </div>
     </div>
@@ -648,6 +649,17 @@
           <tbody id="req-body"></tbody>
         </table>
       </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-sim-details">
+    <div class="page-head">
+      <div><h2>SIM Details</h2><p>All uploaded SIM numbers</p></div>
+      <button class="btn" type="button" onclick="show('sim-providers')">⬆ Upload SIM</button>
+    </div>
+    <div class="panel">
+      <div class="tbl-bar"><div class="tbl-search">Search: <input id="simd-search" placeholder="ICCID / SIM number / provider"></div><b id="simd-count"></b></div>
+      <div class="scroll"><table><thead><tr><th>NO</th><th>ICCID</th><th>SERVICE PROVIDER</th><th>SIM 1 NUMBER</th><th>SIM 1</th><th>SIM 2 NUMBER</th><th>SIM 2</th></tr></thead><tbody id="simd-body"></tbody></table></div>
     </div>
   </section>
 
@@ -1157,6 +1169,7 @@
   }
   function applyNav(){
     document.querySelectorAll("[data-need]").forEach(el => { el.hidden = !canAny(el.dataset.need); });
+    document.querySelectorAll('.gq-admin,[data-go="bulk"]').forEach(el => { el.hidden = !isAdmin(); });
   }
   $("lg-form").onsubmit = async e => {
     e.preventDefault();
@@ -1171,11 +1184,12 @@
   $("logout").onclick = logout;
 
   function show(p){
+    if(p === "bulk-uploader" && !isAdmin()){ toast("Only Admin can use Bulk Uploader", true); return; }
     page = p;
     const names = {
       dashboard: "Device Statistics", orgs: "Organizations", "pcb-add": "Add PCB", "pcb-list": "PCB Details",
       devices: "Device Details", "bulk-uploader": "Import Device", "request-list": "Request List",
-      "sim-providers": "Sim Service Providers", manufacturers: "Device Manufacturers", models: "Device Models",
+      "sim-providers": "Sim Service Providers", "sim-details": "SIM Details", manufacturers: "Device Manufacturers", models: "Device Models",
       "user-kyc": "User KYC", "return-repair": "Return / Repair Devices", sim: "Device Topup & Activation",
       "rep-expiry": "Device Expiry Report", "rep-email": "Email Log Report", "rep-syserr": "System Error Report",
       "rep-kyclog": "KYC Edit Audit Log", "rep-sms": "SMS Report", "rep-validity": "Validity Report",
@@ -1634,34 +1648,65 @@
     a.href = URL.createObjectURL(new Blob(["ICCID,SIM1 Number,SIM2 Number,SIM1 Provider,SIM2 Provider\n8991102506560047941F,9000000001,9000000002,Airtel,BSNL\n"], { type: "text/csv" }));
     a.download = "sim_details_sample.csv"; a.click();
   };
-  $("dev-bulk-file").onchange = () => {
-    const f = $("dev-bulk-file").files[0]; if(!f) return;
-    const rd = new FileReader();
-    rd.onload = () => { $("dev-bulk-text").value = String(rd.result); $("dev-bulk-file").dataset.fname = f.name; toast("Loaded: " + f.name); };
-    rd.readAsText(f);
+  function renderSimDetails(){
+    const q = clean($("simd-search").value).toLowerCase();
+    const rows = Object.entries(db.simData || {}).filter(([id, x]) => !q || [id, x.provider, x.sim1, x.s1prov, x.sim2, x.s2prov].join(" ").toLowerCase().includes(q));
+    $("simd-count").textContent = rows.length + " records";
+    $("simd-body").innerHTML = rows.map(([id, x], i) => `<tr><td>${i+1}</td><td class="mono">${esc(id)}</td><td>${esc(x.provider)}</td><td>${esc(x.sim1 || "-")}</td><td>${esc(x.s1prov || "-")}</td><td>${esc(x.sim2 || "-")}</td><td>${esc(x.s2prov || "-")}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">No SIM records found. Click Upload SIM to add them.</td></tr>`;
+  }
+  $("simd-search").oninput = renderSimDetails;
+  document.addEventListener("click", e => { if(e.target.closest('[data-page="sim-details"]')) renderSimDetails(); });
+
+  const HEADS = { model:["model","devicemodel"], imei:["imei"], uid:["uid","vahanid","vahaniduid"], iccid:["iccid"], sellTo:["organization"], bill:["billnumber","bill"], dt:["date"], projects:["projects"] };
+  const norm = v => String(v).toLowerCase().replace(/[^a-z0-9]/g, "");
+  let bulkRows = null;
+  const csvRows = t => t.split(/\r?\n/).filter(l => l.trim()).map(l => l.split(/[,;\t]/).map(clean));
+  $("dev-bulk-file").onchange = async () => {
+    const f = $("dev-bulk-file").files[0]; if(!f || !isAdmin()) return;
+    bulkRows = null;
+    try{
+      if(/\.xlsx?$/i.test(f.name)){
+        const wb = XLSX.read(await f.arrayBuffer());
+        bulkRows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
+        $("dev-bulk-text").value = bulkRows.map(r => r.join(",")).join("\n");
+      } else $("dev-bulk-text").value = await f.text();
+      $("dev-bulk-file").dataset.fname = f.name; toast("Loaded: " + f.name);
+    }catch(err){ toast("Could not read the file", true); }
   };
+  $("dev-bulk-text").oninput = () => { bulkRows = null; };
   $("dev-bulk-go").onclick = () => {
-    const lines = $("dev-bulk-text").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    if(!lines.length){ toast("Nothing to upload", true); return; }
+    if(!isAdmin()){ toast("Only Admin can upload", true); return; }
+    const rows = (bulkRows || csvRows($("dev-bulk-text").value)).filter(r => r.some(v => clean(v)));
+    if(!rows.length){ toast("Nothing to upload", true); return; }
+    let head = rows[0].map(norm);
+    if(head.some(h => ["imei","uid","vahanid","vahaniduid","iccid"].includes(h))) rows.shift();
+    else head = ["model","imei","uid","iccid","simprovider","sim1","sim2","organization","billnumber","date","projects"];
     const mapId = Array.from({length: 32}, () => Math.floor(Math.random()*16).toString(16)).join("");
-    let ok = 0, fail = 0;
-    lines.forEach(l => {
-      if(/^model/i.test(l)) return;
-      const c = l.split(/[,;	]/).map(clean);
-      const [model, imei, uid, iccid, provider, sim1, sim2, sellTo, bill, dt, projects] = c;
-      if(!imei && !uid && !iccid){ fail++; return; }
-      db.devices.push({
-        id: newId(), model: model || "GATIQ-140", imei, uid, iccid, provider: provider || "Taisys",
-        sim1, sim2, sellTo: sellTo || "SM GATIQ Pvt Ltd", bill, date: normDate(dt) || today(),
-        projects: projects || "AIS140", mappingId: mapId, expiry: "", actDate: ""
-      });
+    let ok = 0, fail = 0, sims = 0;
+    rows.forEach(r => {
+      const v = {};
+      for(const k in HEADS){
+        const i = head.findIndex(h => HEADS[k].includes(h)), raw = i < 0 ? "" : r[i];
+        if(typeof raw === "number" && ["imei","uid","iccid"].includes(k) && !Number.isSafeInteger(raw)) v.bad = true;
+        v[k] = clean(raw).replace(/^'/, "");
+      }
+      if(v.bad || /e\+/i.test(v.imei + v.iccid) || (!v.imei && !v.uid && !v.iccid)){ fail++; return; }
+      let d = db.devices.find(x => ["imei","uid","iccid"].some(k => v[k] && clean(x[k]).toUpperCase() === v[k].toUpperCase()));
+      if(d) ["imei","uid","iccid"].forEach(k => { if(v[k]) d[k] = v[k]; });
+      else {
+        d = { id: newId(), model: v.model || "GATIQ-140", imei: v.imei, uid: v.uid, iccid: v.iccid, provider: "Taisys", sim1: "", sim2: "",
+          sellTo: v.sellTo || "SM GATIQ Pvt Ltd", bill: v.bill, date: normDate(v.dt) || today(), projects: v.projects || "AIS140", mappingId: mapId, expiry: "", actDate: "" };
+        ["sim1","sim2"].forEach(k => { const i = head.indexOf(k); if(i >= 0) d[k] = clean(r[i]); });
+        db.devices.push(d);
+      }
+      if(applySim(d, true)) sims++;
       ok++;
     });
     const fname = $("dev-bulk-file").dataset.fname || ("deviceimport_" + today() + ".xlsx");
     db.imports.unshift({ file: fname, total: ok + fail, success: ok, failed: fail, mapId, date: today(), by: me.name || me.id });
     log("Device bulk import", ok + " success, " + fail + " failed");
-    save(); $("dev-bulk-text").value = ""; render();
-    showMsg("dev-bulk-msg", `✅ Imported ${ok} devices (Failed: ${fail}) · Mapping ID: ${mapId}`, ok > 0);
+    bulkRows = null; save(); $("dev-bulk-text").value = ""; $("dev-bulk-file").value = ""; render();
+    showMsg("dev-bulk-msg", `✅ Imported ${ok} devices (SIM details filled: ${sims}, Failed: ${fail}) · Mapping ID: ${mapId}`, ok > 0);
   };
   $("dev-bulk-sample").onclick = () => {
     const a = document.createElement("a");
