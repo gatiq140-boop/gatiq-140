@@ -297,57 +297,114 @@
     aside{width:100%;height:auto;position:static}
     nav{flex-direction:row;flex-wrap:wrap}
   }
+
+  body.locked #login-screen{grid-template-columns:minmax(0,480px) minmax(0,420px);grid-template-areas:"title login" "dash login" "foot foot";grid-template-rows:auto auto auto;justify-content:space-evenly;align-content:center;gap:22px 48px;padding:32px 24px;background:radial-gradient(circle at 10% 0,#12508a 0,transparent 50%),linear-gradient(150deg,#071a33,#0a2b45 60%,#0b4f5c)}
+  #login-screen .lg-title h2{font-size:44px;margin:8px 0 0}
+  .lg-tag{color:#ffc247;font-weight:600;font-size:14px}
+  .lg-net{display:inline-flex;align-items:center;gap:14px;margin:16px 0;padding:12px 18px;border-radius:14px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.45)}
+  .lg-net b{display:block;color:#4ade80;font-size:18px}.lg-net small{color:#c3d3e8;font-size:12px}
+  .lg-net .sig{display:flex;align-items:flex-end;gap:3px;height:26px}.lg-net .sig i{width:5px;border-radius:2px;background:#4ade80}
+  .lg-net .sig i:nth-child(1){height:8px}.lg-net .sig i:nth-child(2){height:14px}.lg-net .sig i:nth-child(3){height:20px}.lg-net .sig i:nth-child(4){height:26px}
+  #login-screen .login-card{background:#fff;border:0;border-top:6px solid #ffb020;border-radius:24px;padding:38px 34px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+  #login-screen .login-card h1{color:#0a2540}#login-screen .login-card p{color:#5b6b82}
+  #login-screen .login-card .logo{background:#0a2540;color:#ffb020}
+  #login-screen .login-card label{color:#0a2540;font-weight:600}
+  #login-screen .login-card input:not([type=checkbox]){background:#f2f6fb;color:#0a2540;border:2px solid #d8e2ef;border-radius:12px;padding:13px 14px;width:100%}
+  #login-screen .login-card input:not([type=checkbox]):focus{outline:0;border-color:#0e7490;background:#fff;box-shadow:0 0 0 4px rgba(14,116,144,.18)}
+  #login-screen .login-card .lg-show{display:flex;gap:6px;align-items:center;font-weight:500;font-size:12px;margin-top:8px}
+  #login-screen .lg-show input{width:auto}
+  #login-screen .login-card .btn{background:#0a2540;border-radius:12px;padding:14px;font-size:15px;box-shadow:none}
+  #login-screen .login-card .btn:hover{background:#0e7490}
+  @media(max-width:900px){body.locked #login-screen{grid-template-columns:minmax(0,420px);grid-template-areas:"title" "login" "dash" "foot";justify-content:center;align-content:start}}
+
+  body.locked #login-screen{display:grid;grid-template-columns:minmax(0,2fr) minmax(380px,1fr);grid-template-areas:none;grid-template-rows:minmax(100vh,auto);gap:0;padding:0;background:#fff;align-content:stretch;justify-content:stretch}
+  .gq-hero{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:30px;padding:48px 56px;color:#fff;background:linear-gradient(145deg,#14213d 20%,#27365c 60%,#b8553f)}
+  .gq-hero svg{position:absolute;inset:0;width:100%;height:100%}
+  .gq-hero>:not(svg){position:relative}
+  .gq-badge{padding:8px 16px;border-radius:30px;background:rgba(255,255,255,.12);color:#ffd29a;font-weight:600;font-size:13px}
+  .gq-hero h2{font-size:clamp(30px,3.4vw,50px);line-height:1.15;color:#fff;text-shadow:0 2px 14px #0b1730}
+  .gq-hero em{display:block;font-style:normal;color:#ffb347}
+  .gq-hero p{max-width:480px;margin:16px 0 26px;font-size:16px;text-shadow:0 1px 8px #0b1730}
+  .gq-chips{display:flex;flex-wrap:wrap;gap:12px}
+  .gq-chips span{padding:13px 18px;border-radius:12px;background:rgba(11,23,48,.7);border:1px solid rgba(255,255,255,.2);font-weight:600;font-size:13px}
+  .gq-side{display:grid;place-items:center;padding:40px 28px;background:#fff;color:#14213d}
+  .gq-box{width:100%;max-width:400px}
+  .gq-logo{font-size:46px;font-weight:800;line-height:1;margin-bottom:38px;letter-spacing:-1px}
+  .gq-logo b{color:#f28c28}.gq-logo small{display:block;font-size:12px;letter-spacing:4px;color:#5b6784;margin-top:6px}
+  .gq-box h1{font-size:28px;color:#14213d}.gq-box p{color:#6b7690;margin:4px 0 28px;font-size:14px}
+  .gq-form{display:flex;flex-direction:column;gap:8px}
+  .gq-form label{font-size:13px;font-weight:600;color:#14213d;margin-top:8px}
+  .gq-in{display:flex;align-items:center;gap:10px;padding:0 14px;border:2px solid #e1e6f0;border-radius:12px;background:#f7f9fd}
+  .gq-in:focus-within{border-color:#f28c28;box-shadow:0 0 0 4px rgba(242,140,40,.18)}
+  .gq-form .gq-in input{flex:1;min-width:0;border:0;background:none;box-shadow:none;outline:0;padding:15px 0;color:#14213d;font-size:14px}
+  .gq-in button,.gq-forgot{border:0;background:none;cursor:pointer}
+  .gq-forgot{align-self:flex-end;color:#c96a10;font-weight:600;font-size:13px;margin:6px 0}
+  #gq-help{font-size:13px;color:#5b6784}
+  .gq-go{border:0;border-radius:12px;padding:16px;cursor:pointer;color:#14213d;font-weight:700;font-size:16px;background:linear-gradient(90deg,#ffb347,#ff7a59);box-shadow:0 12px 26px rgba(255,122,89,.35)}
+  @media(max-width:900px){body.locked #login-screen{grid-template-columns:1fr;grid-template-areas:none;grid-template-rows:auto auto}.gq-side{order:-1}.gq-hero{padding:32px 22px}}
+
+  body.locked #login-screen{align-items:stretch;justify-items:stretch;grid-template-columns:minmax(0,1.5fr) minmax(400px,1fr);grid-template-rows:minmax(100%,auto);height:100%}
+  .gq-hero{padding:32px 48px;gap:16px}
+  .gq-hero h2{font-size:clamp(28px,min(3.2vw,7vh),50px);margin:0}
+  .gq-hero p{margin:12px 0 18px}
+  .gq-side{padding:20px 28px;align-content:center;justify-items:center;background:#eef2f9}
+  .gq-box{width:100%;max-width:390px;background:#fff;border-radius:20px;border-top:5px solid #f28c28;padding:24px 30px;box-shadow:0 18px 45px rgba(20,33,61,.14);text-align:left}
+  .gq-logo{font-size:34px;margin-bottom:14px}.gq-logo small{font-size:10px;margin-top:3px}
+  .gq-box h1{font-size:22px;margin:0}.gq-box p{margin:2px 0 12px}
+  #login-screen .gq-form{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;margin:0}
+  #login-screen .gq-form label{display:block;text-align:left;margin:6px 0 0}
+  #login-screen .gq-in{width:100%;height:46px;box-sizing:border-box}
+  #login-screen .gq-in input{width:100%;padding:0;height:100%}
+  #login-screen .gq-forgot{align-self:flex-end;margin:4px 0;padding:0}
+  #login-screen .gq-go{width:100%;height:48px;padding:0;margin-top:4px}
+  @media(max-width:900px){body.locked #login-screen{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;height:auto}}
+
+  .gq-hero{justify-content:flex-start;gap:18px}
+  .gq-hero .gq-roads{position:relative;inset:auto;flex:1 1 0;min-height:200px;width:100%;overflow:visible}
+  .gq-hero h2,.gq-hero p{text-shadow:none}
+
+  .gq-hero{justify-content:space-between}
+  .gq-hero .gq-bg{position:absolute;inset:0;width:100%;height:100%}
+  .gq-hero h2,.gq-hero p{text-shadow:0 2px 12px #0b1730}
 </style>
 </head>
 <body class="locked">
 
 <!-- ===== LOGIN ===== -->
 <div id="login-screen">
-  <div class="lg-hero">
-    <div class="lg-img">
-      <div class="lg-ring r1"></div><div class="lg-ring r2"></div><div class="lg-pin">📍</div>
-      <div class="lg-glass lg-4g"><span class="sig"><i></i><i></i><i></i><i></i></span><span><b>4G LTE</b><small>HIGH-SPEED NETWORK</small></span></div>
-      <div class="lg-glass lg-online">Real-time tracking</div>
+  <div class="gq-hero"><svg class="gq-bg" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1b2440"/><stop offset=".7" stop-color="#7a5468"/><stop offset="1" stop-color="#ffb46b"/></linearGradient><linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a07468"/><stop offset=".4" stop-color="#4a4550"/><stop offset="1" stop-color="#262a36"/></linearGradient><linearGradient id="fade"><stop stop-color="#141c33" stop-opacity=".95"/><stop offset=".45" stop-color="#141c33" stop-opacity=".6"/><stop offset=".75" stop-color="#141c33" stop-opacity="0"/></linearGradient></defs><rect width="1000" height="800" fill="url(#sky)"/><circle cx="600" cy="300" r="60" fill="#ffd08a" opacity=".85"/><path d="M0 310L90 250L190 290L310 225L450 295L560 275L600 305L690 262L800 290L900 220L1000 265V320H0Z" fill="#4a3d58"/><path d="M0 320Q180 270 420 310Q700 280 1000 305V800H0Z" fill="#35402f"/><polygon points="600,310 600,310 1584,910 -384,910" fill="url(#rd)" /><polygon points="600,310 600,310 648,910 552,910" fill="#59682f" /><polygon points="600,310 600,310 -350,910 -360,910" fill="#f3e3c3" /><polygon points="600,310 600,310 547,910 538,910" fill="#f3e3c3" /><polygon points="600,310 600,310 667,910 658,910" fill="#f3e3c3" /><polygon points="600,310 600,310 1558,910 1548,910" fill="#f3e3c3" /><polygon points="578,330 578,330 575,333 575,333" fill="#f3e3c3" /><polygon points="571,336 571,336 567,340 567,340" fill="#f3e3c3" /><polygon points="561,345 562,345 557,350 556,350" fill="#f3e3c3" /><polygon points="549,356 550,356 543,362 542,362" fill="#f3e3c3" /><polygon points="533,371 534,371 524,379 523,379" fill="#f3e3c3" /><polygon points="511,390 512,390 500,401 499,401" fill="#f3e3c3" /><polygon points="483,416 484,416 468,431 467,431" fill="#f3e3c3" /><polygon points="446,450 447,450 426,469 424,469" fill="#f3e3c3" /><polygon points="396,494 398,494 370,520 368,520" fill="#f3e3c3" /><polygon points="331,553 334,553 297,587 293,587" fill="#f3e3c3" /><polygon points="245,631 249,631 199,676 195,676" fill="#f3e3c3" /><polygon points="131,734 136,734 71,793 65,793" fill="#f3e3c3" /><polygon points="588,330 588,330 586,333 586,333" fill="#f3e3c3" /><polygon points="584,336 584,336 582,340 582,340" fill="#f3e3c3" /><polygon points="579,345 579,345 576,350 576,350" fill="#f3e3c3" /><polygon points="572,356 573,356 569,362 568,362" fill="#f3e3c3" /><polygon points="563,371 564,371 559,379 558,379" fill="#f3e3c3" /><polygon points="551,390 552,390 546,401 545,401" fill="#f3e3c3" /><polygon points="536,416 537,416 528,431 527,431" fill="#f3e3c3" /><polygon points="515,450 517,450 505,469 504,469" fill="#f3e3c3" /><polygon points="488,494 491,494 475,520 473,520" fill="#f3e3c3" /><polygon points="453,553 455,553 435,587 432,587" fill="#f3e3c3" /><polygon points="405,631 409,631 382,676 378,676" fill="#f3e3c3" /><polygon points="343,734 348,734 313,793 307,793" fill="#f3e3c3" /><polygon points="612,330 612,330 614,333 614,333" fill="#f3e3c3" /><polygon points="616,336 616,336 618,340 618,340" fill="#f3e3c3" /><polygon points="621,345 621,345 624,350 624,350" fill="#f3e3c3" /><polygon points="627,356 628,356 632,362 631,362" fill="#f3e3c3" /><polygon points="636,371 637,371 642,379 641,379" fill="#f3e3c3" /><polygon points="648,390 649,390 655,401 654,401" fill="#f3e3c3" /><polygon points="663,416 664,416 673,431 672,431" fill="#f3e3c3" /><polygon points="683,450 685,450 696,469 695,469" fill="#f3e3c3" /><polygon points="709,494 712,494 727,520 725,520" fill="#f3e3c3" /><polygon points="745,553 747,553 768,587 765,587" fill="#f3e3c3" /><polygon points="791,631 795,631 822,676 818,676" fill="#f3e3c3" /><polygon points="852,734 857,734 893,793 887,793" fill="#f3e3c3" /><polygon points="622,330 622,330 625,333 625,333" fill="#f3e3c3" /><polygon points="629,336 629,336 633,340 633,340" fill="#f3e3c3" /><polygon points="638,345 639,345 644,350 643,350" fill="#f3e3c3" /><polygon points="650,356 651,356 658,362 657,362" fill="#f3e3c3" /><polygon points="666,371 667,371 677,379 676,379" fill="#f3e3c3" /><polygon points="688,390 689,390 701,401 700,401" fill="#f3e3c3" /><polygon points="716,416 717,416 733,431 732,431" fill="#f3e3c3" /><polygon points="753,450 754,450 776,469 774,469" fill="#f3e3c3" /><polygon points="802,494 804,494 832,520 830,520" fill="#f3e3c3" /><polygon points="866,553 869,553 907,587 903,587" fill="#f3e3c3" /><polygon points="951,631 955,631 1005,676 1001,676" fill="#f3e3c3" /><polygon points="1064,734 1069,734 1135,793 1129,793" fill="#f3e3c3" /><ellipse cx="600" cy="340" rx="2.0" ry="1.2" fill="#43552a"/><path d="M547 340v-11h4" stroke="#2b2b38" stroke-width="1.0" fill="none"/><path d="M653 340v-11h-4" stroke="#2b2b38" stroke-width="1.0" fill="none"/><ellipse cx="600" cy="348" rx="2.6" ry="1.5" fill="#43552a"/><path d="M532 348v-15h5" stroke="#2b2b38" stroke-width="1.0" fill="none"/><path d="M668 348v-15h-5" stroke="#2b2b38" stroke-width="1.0" fill="none"/><ellipse cx="600" cy="359" rx="3.3" ry="2.0" fill="#43552a"/><path d="M513 359v-19h7" stroke="#2b2b38" stroke-width="1.0" fill="none"/><path d="M687 359v-19h-7" stroke="#2b2b38" stroke-width="1.0" fill="none"/><ellipse cx="600" cy="373" rx="4.3" ry="2.5" fill="#43552a"/><path d="M489 373v-24h9" stroke="#2b2b38" stroke-width="1.0" fill="none"/><path d="M711 373v-24h-9" stroke="#2b2b38" stroke-width="1.0" fill="none"/><ellipse cx="600" cy="391" rx="5.5" ry="3.2" fill="#43552a"/><path d="M458 391v-31h11" stroke="#2b2b38" stroke-width="1.3" fill="none"/><path d="M742 391v-31h-11" stroke="#2b2b38" stroke-width="1.3" fill="none"/><ellipse cx="600" cy="413" rx="7.0" ry="4.1" fill="#43552a"/><path d="M419 413v-39h14" stroke="#2b2b38" stroke-width="1.6" fill="none"/><path d="M781 413v-39h-14" stroke="#2b2b38" stroke-width="1.6" fill="none"/><ellipse cx="600" cy="442" rx="9.0" ry="5.3" fill="#43552a"/><path d="M368 442v-50h18" stroke="#2b2b38" stroke-width="2.1" fill="none"/><path d="M832 442v-50h-18" stroke="#2b2b38" stroke-width="2.1" fill="none"/><ellipse cx="600" cy="479" rx="11.5" ry="6.8" fill="#43552a"/><path d="M303 479v-64h24" stroke="#2b2b38" stroke-width="2.7" fill="none"/><path d="M897 479v-64h-24" stroke="#2b2b38" stroke-width="2.7" fill="none"/><ellipse cx="600" cy="526" rx="14.7" ry="8.6" fill="#43552a"/><path d="M220 526v-82h30" stroke="#2b2b38" stroke-width="3.5" fill="none"/><path d="M980 526v-82h-30" stroke="#2b2b38" stroke-width="3.5" fill="none"/><ellipse cx="600" cy="587" rx="18.8" ry="11.1" fill="#43552a"/><path d="M113 587v-105h39" stroke="#2b2b38" stroke-width="4.4" fill="none"/><path d="M1087 587v-105h-39" stroke="#2b2b38" stroke-width="4.4" fill="none"/><ellipse cx="600" cy="664" rx="24.1" ry="14.2" fill="#43552a"/><path d="M-23 664v-135h50" stroke="#2b2b38" stroke-width="5.7" fill="none"/><path d="M1223 664v-135h-50" stroke="#2b2b38" stroke-width="5.7" fill="none"/><ellipse cx="600" cy="763" rx="30.8" ry="18.1" fill="#43552a"/><path d="M-198 763v-172h63" stroke="#2b2b38" stroke-width="7.3" fill="none"/><path d="M1398 763v-172h-63" stroke="#2b2b38" stroke-width="7.3" fill="none"/><g transform="translate(512 375) scale(0.24)"><ellipse cx="0" cy="0" rx="71.5" ry="12" fill="#000" opacity=".45"/><rect x="-49.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="27.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><path d="M-44-44L-32-72Q0-80 32-72L44-44Z" fill="#c9323a"/><path d="M-35-47L-27-67Q0-72 27-67L35-47Z" fill="#1d2a3d"/><rect x="-55" y="-48" width="110" height="36" rx="12" fill="#c9323a"/><rect x="-18" y="-28" width="36" height="9" rx="2" fill="#eee"/><rect x="-47.0" y="-34" width="18" height="10" rx="3" fill="#fff4bd"/><rect x="29.0" y="-34" width="18" height="10" rx="3" fill="#fff4bd"/></g><g transform="translate(694 380) scale(0.26)"><ellipse cx="0" cy="0" rx="71.5" ry="12" fill="#000" opacity=".45"/><rect x="-49.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="27.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><path d="M-44-44L-32-72Q0-80 32-72L44-44Z" fill="#e8ecf2"/><path d="M-35-47L-27-67Q0-72 27-67L35-47Z" fill="#1d2a3d"/><rect x="-55" y="-48" width="110" height="36" rx="12" fill="#e8ecf2"/><rect x="-18" y="-28" width="36" height="9" rx="2" fill="#eee"/><rect x="-47.0" y="-34" width="18" height="10" rx="3" fill="#ff3b30"/><rect x="29.0" y="-34" width="18" height="10" rx="3" fill="#ff3b30"/></g><g transform="translate(628 390) scale(0.28)"><ellipse cx="0" cy="0" rx="91.0" ry="12" fill="#000" opacity=".45"/><rect x="-64.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="42.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="-70" y="-150" width="140" height="136" rx="16" fill="#e0a020"/><rect x="-58" y="-136" width="116" height="56" rx="8" fill="#1d2a3d"/><rect x="-40" y="-70" width="80" height="30" rx="4" fill="#0003"/><rect x="-58" y="-78" width="116" height="4" rx="4" fill="#fff8"/><rect x="-62.0" y="-34" width="18" height="10" rx="3" fill="#ff3b30"/><rect x="44.0" y="-34" width="18" height="10" rx="3" fill="#ff3b30"/></g><g transform="translate(565 410) scale(0.33)"><ellipse cx="0" cy="0" rx="91.0" ry="12" fill="#000" opacity=".45"/><rect x="-64.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="42.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="-66" y="-170" width="132" height="70" rx="4" fill="#d9dee8"/><rect x="-62" y="-118" width="124" height="100" rx="14" fill="#2f6fd0"/><rect x="-50" y="-106" width="100" height="40" rx="6" fill="#1d2a3d"/><rect x="-34" y="-56" width="68" height="22" rx="3" fill="#222a"/><rect x="-62.0" y="-34" width="18" height="10" rx="3" fill="#fff4bd"/><rect x="44.0" y="-34" width="18" height="10" rx="3" fill="#fff4bd"/></g><g transform="translate(719 450) scale(0.43)"><ellipse cx="0" cy="0" rx="71.5" ry="12" fill="#000" opacity=".45"/><rect x="-49.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="27.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><path d="M-44-44L-32-72Q0-80 32-72L44-44Z" fill="#2b3550"/><path d="M-35-47L-27-67Q0-72 27-67L35-47Z" fill="#1d2a3d"/><rect x="-55" y="-48" width="110" height="36" rx="12" fill="#2b3550"/><rect x="-18" y="-28" width="36" height="9" rx="2" fill="#eee"/><rect x="-47.0" y="-34" width="18" height="10" rx="3" fill="#ff3b30"/><rect x="29.0" y="-34" width="18" height="10" rx="3" fill="#ff3b30"/></g><g transform="translate(472 460) scale(0.46)"><ellipse cx="0" cy="0" rx="91.0" ry="12" fill="#000" opacity=".45"/><rect x="-64.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="42.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="-70" y="-150" width="140" height="136" rx="16" fill="#b3322f"/><rect x="-58" y="-136" width="116" height="56" rx="8" fill="#1d2a3d"/><rect x="-40" y="-70" width="80" height="30" rx="4" fill="#0003"/><rect x="-58" y="-78" width="116" height="4" rx="4" fill="#fff8"/><rect x="-62.0" y="-34" width="18" height="10" rx="3" fill="#fff4bd"/><rect x="44.0" y="-34" width="18" height="10" rx="3" fill="#fff4bd"/></g><g transform="translate(870 510) scale(0.58)"><ellipse cx="0" cy="0" rx="71.5" ry="12" fill="#000" opacity=".45"/><rect x="-49.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="27.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><path d="M-44-44L-32-72Q0-80 32-72L44-44Z" fill="#c9323a"/><path d="M-35-47L-27-67Q0-72 27-67L35-47Z" fill="#1d2a3d"/><rect x="-55" y="-48" width="110" height="36" rx="12" fill="#c9323a"/><rect x="-18" y="-28" width="36" height="9" rx="2" fill="#eee"/><rect x="-47.0" y="-34" width="18" height="10" rx="3" fill="#ff3b30"/><rect x="29.0" y="-34" width="18" height="10" rx="3" fill="#ff3b30"/></g><g transform="translate(674 520) scale(0.60)"><ellipse cx="0" cy="0" rx="91.0" ry="12" fill="#000" opacity=".45"/><rect x="-64.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="42.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="-70" y="-170" width="140" height="150" rx="4" fill="#dfe3ec"/><path d="M0-166V-24M-62-160V-28M62-160V-28" stroke="#8b93a5" stroke-width="3"/><rect x="-70" y="-30" width="140" height="14" rx="2" fill="#d2642a"/><rect x="-62.0" y="-34" width="18" height="10" rx="3" fill="#ff3b30"/><rect x="44.0" y="-34" width="18" height="10" rx="3" fill="#ff3b30"/></g><g transform="translate(296 535) scale(0.64)"><ellipse cx="0" cy="0" rx="91.0" ry="12" fill="#000" opacity=".45"/><rect x="-64.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="42.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="-66" y="-170" width="132" height="70" rx="4" fill="#d9dee8"/><rect x="-62" y="-118" width="124" height="100" rx="14" fill="#3b7d5a"/><rect x="-50" y="-106" width="100" height="40" rx="6" fill="#1d2a3d"/><rect x="-34" y="-56" width="68" height="22" rx="3" fill="#222a"/><rect x="-62.0" y="-34" width="18" height="10" rx="3" fill="#fff4bd"/><rect x="44.0" y="-34" width="18" height="10" rx="3" fill="#fff4bd"/></g><g transform="translate(504 585) scale(0.77)"><ellipse cx="0" cy="0" rx="71.5" ry="12" fill="#000" opacity=".45"/><rect x="-49.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="27.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><path d="M-44-44L-32-72Q0-80 32-72L44-44Z" fill="#dfe4ec"/><path d="M-35-47L-27-67Q0-72 27-67L35-47Z" fill="#1d2a3d"/><rect x="-55" y="-48" width="110" height="36" rx="12" fill="#dfe4ec"/><rect x="-18" y="-28" width="36" height="9" rx="2" fill="#eee"/><rect x="-47.0" y="-34" width="18" height="10" rx="3" fill="#fff4bd"/><rect x="29.0" y="-34" width="18" height="10" rx="3" fill="#fff4bd"/></g><g transform="translate(889 650) scale(0.93)"><ellipse cx="0" cy="0" rx="91.0" ry="12" fill="#000" opacity=".45"/><rect x="-64.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="42.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="-70" y="-150" width="140" height="136" rx="16" fill="#d99a1e"/><rect x="-58" y="-136" width="116" height="56" rx="8" fill="#1d2a3d"/><rect x="-40" y="-70" width="80" height="30" rx="4" fill="#0003"/><rect x="-58" y="-78" width="116" height="4" rx="4" fill="#fff8"/><rect x="-62.0" y="-34" width="18" height="10" rx="3" fill="#ff3b30"/><rect x="44.0" y="-34" width="18" height="10" rx="3" fill="#ff3b30"/></g><g transform="translate(252 720) scale(1.10)"><ellipse cx="0" cy="0" rx="71.5" ry="12" fill="#000" opacity=".45"/><rect x="-49.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="27.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><path d="M-44-44L-32-72Q0-80 32-72L44-44Z" fill="#b9c2d0"/><path d="M-35-47L-27-67Q0-72 27-67L35-47Z" fill="#1d2a3d"/><rect x="-55" y="-48" width="110" height="36" rx="12" fill="#b9c2d0"/><rect x="-18" y="-28" width="36" height="9" rx="2" fill="#eee"/><rect x="-47.0" y="-34" width="18" height="10" rx="3" fill="#fff4bd"/><rect x="29.0" y="-34" width="18" height="10" rx="3" fill="#fff4bd"/></g><g transform="translate(758 760) scale(1.21)"><ellipse cx="0" cy="0" rx="71.5" ry="12" fill="#000" opacity=".45"/><rect x="-49.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><rect x="27.0" y="-22" width="22" height="22" rx="4" fill="#0b0d12"/><path d="M-44-44L-32-72Q0-80 32-72L44-44Z" fill="#a8262f"/><path d="M-35-47L-27-67Q0-72 27-67L35-47Z" fill="#1d2a3d"/><rect x="-55" y="-48" width="110" height="36" rx="12" fill="#a8262f"/><rect x="-18" y="-28" width="36" height="9" rx="2" fill="#eee"/><rect x="-47.0" y="-34" width="18" height="10" rx="3" fill="#ff3b30"/><rect x="29.0" y="-34" width="18" height="10" rx="3" fill="#ff3b30"/></g><g transform="translate(512 352) scale(0.63)"><circle cy="-30" r="34" fill="#ffb347" opacity=".25"/><path d="M0 0C-24-24-18-52 0-52S24-24 0 0Z" fill="#ffb347" stroke="#fff" stroke-width="2"/><circle cy="-34" r="7" fill="#14213d"/></g><g transform="translate(628 343) scale(0.65)"><circle cy="-30" r="34" fill="#ffb347" opacity=".25"/><path d="M0 0C-24-24-18-52 0-52S24-24 0 0Z" fill="#ffb347" stroke="#fff" stroke-width="2"/><circle cy="-34" r="7" fill="#14213d"/></g><g transform="translate(565 349) scale(0.67)"><circle cy="-30" r="34" fill="#ffb347" opacity=".25"/><path d="M0 0C-24-24-18-52 0-52S24-24 0 0Z" fill="#ffb347" stroke="#fff" stroke-width="2"/><circle cy="-34" r="7" fill="#14213d"/></g><g transform="translate(719 412) scale(0.72)"><circle cy="-30" r="34" fill="#ffb347" opacity=".25"/><path d="M0 0C-24-24-18-52 0-52S24-24 0 0Z" fill="#ffb347" stroke="#fff" stroke-width="2"/><circle cy="-34" r="7" fill="#14213d"/></g><g transform="translate(472 387) scale(0.73)"><circle cy="-30" r="34" fill="#ffb347" opacity=".25"/><path d="M0 0C-24-24-18-52 0-52S24-24 0 0Z" fill="#ffb347" stroke="#fff" stroke-width="2"/><circle cy="-34" r="7" fill="#14213d"/></g><g transform="translate(870 460) scale(0.79)"><circle cy="-30" r="34" fill="#ffb347" opacity=".25"/><path d="M0 0C-24-24-18-52 0-52S24-24 0 0Z" fill="#ffb347" stroke="#fff" stroke-width="2"/><circle cy="-34" r="7" fill="#14213d"/></g><g transform="translate(674 412) scale(0.80)"><circle cy="-30" r="34" fill="#ffb347" opacity=".25"/><path d="M0 0C-24-24-18-52 0-52S24-24 0 0Z" fill="#ffb347" stroke="#fff" stroke-width="2"/><circle cy="-34" r="7" fill="#14213d"/></g><g transform="translate(296 420) scale(0.82)"><circle cy="-30" r="34" fill="#ffb347" opacity=".25"/><path d="M0 0C-24-24-18-52 0-52S24-24 0 0Z" fill="#ffb347" stroke="#fff" stroke-width="2"/><circle cy="-34" r="7" fill="#14213d"/></g><g transform="translate(889 505) scale(0.96)"><circle cy="-30" r="34" fill="#ffb347" opacity=".25"/><path d="M0 0C-24-24-18-52 0-52S24-24 0 0Z" fill="#ffb347" stroke="#fff" stroke-width="2"/><circle cy="-34" r="7" fill="#14213d"/></g><g transform="translate(758 660) scale(1.09)"><circle cy="-30" r="34" fill="#ffb347" opacity=".25"/><path d="M0 0C-24-24-18-52 0-52S24-24 0 0Z" fill="#ffb347" stroke="#fff" stroke-width="2"/><circle cy="-34" r="7" fill="#14213d"/></g><rect width="1000" height="800" fill="url(#fade)"/></svg>
+    
+    <span class="gq-badge">● GATIQ Inventory System</span>
+    <div>
+      <h2>Every device, every SIM,<em>every journey in sight.</em></h2>
+      <p>Manage devices, SIM cards, KYC and organizations from one place.</p>
+      <div class="gq-chips"><span>📟 Devices</span><span>📶 4G SIM</span><span>🪪 KYC</span><span>📍 Live Tracking</span></div>
     </div>
-    <div class="lg-title">
-      <h2>GATIQ-140<span class="g4">4G</span></h2>
-      <p>4G Vehicle Location Tracking &amp; Inventory Portal</p>
-      <div class="chips"><span class="g">📶 4G LTE</span><span>📍 Live Location</span><span>🆘 SOS Button</span></div>
-    </div>
-    <div class="lg-dash-mock">
-      <div class="dm-frame">
-        <div class="dm-top"><span class="dm-dot r"></span><span class="dm-dot y"></span><span class="dm-dot g"></span><span class="dm-title">GATIQ STOCK · LIVE DASHBOARD</span></div>
-        <div class="dm-cards">
-          <div class="dm-card" style="--c:#38bdf8"><small>Total PCB</small><b>1,284</b></div>
-          <div class="dm-card" style="--c:#22c55e"><small>Ready 140</small><b>392</b></div>
-          <div class="dm-card" style="--c:#f59e0b"><small>Ready CAN</small><b>176</b></div>
-        </div>
-        <div class="dm-chart">
-          <span style="--h:35%"></span><span style="--h:55%"></span><span style="--h:45%"></span><span style="--h:70%"></span><span style="--h:60%"></span><span style="--h:90%"></span><span style="--h:75%"></span><span style="--h:95%"></span>
-        </div>
-        <div class="dm-foot"><span>SIM Expiring (7d): 6</span><b>● 4G connected · All normal</b></div>
-      </div>
-    </div>
+    
+    <small>© 2026 SM Gatiq Private Limited</small>
   </div>
-  <div class="login-card">
-    <div class="logo">G</div>
-    <h1>SM GATIQ PVT LTD</h1>
-    <p>Stock &amp; Device Manager &middot; Please login</p>
-    <form id="lg-form" autocomplete="off">
-      <div><label>User ID</label><input id="lg-id" placeholder="Enter user ID (GATIQ140)" autocomplete="username" required></div>
-      <div><label>Password</label><input id="lg-pw" type="password" placeholder="Enter password (AIS140)" autocomplete="current-password" required></div>
-      <button class="btn" style="width:100%;justify-content:center;margin-top:6px" type="submit">Login</button>
+  <div class="gq-side"><div class="gq-box">
+    <div class="gq-logo">GAT<b>IQ</b><small>AIS140 4G</small></div>
+    <h1>Welcome back</h1>
+    <p>Sign in to your GATIQ portal.</p>
+    <form id="lg-form" class="gq-form" autocomplete="off">
+      <label for="lg-id">Username</label>
+      <div class="gq-in"><span>👤</span><input id="lg-id" placeholder="Your username" autocomplete="username" required></div>
+      <label for="lg-pw">Password</label>
+      <div class="gq-in"><span>🔑</span><input id="lg-pw" type="password" placeholder="Enter password" autocomplete="current-password" required><button type="button" aria-label="Show password" onclick="var p=document.getElementById('lg-pw');p.type=p.type==='password'?'text':'password'">👁</button></div>
+      <button type="button" class="gq-forgot" onclick="document.getElementById('gq-help').hidden=false">Forgot password?</button>
+      <div id="gq-help" hidden>Contact your Admin to reset your password.</div>
+      <button class="gq-go" type="submit">🔒 Login</button>
     </form>
     <div class="msg err" id="lg-err" hidden></div>
-  </div>
-  <div class="lg-foot">© 2026 SM Gatiq Private Limited</div>
+  </div></div>
 </div>
 
 <!-- ===== SIDEBAR ===== -->
 <aside>
   <div class="brand">
     <div class="logo">G</div>
-    <div><h1>GATIQ-140</h1><small>intelligently connected</small></div>
+    <div><h1>GATIQ-140</h1><small>AIS140 4G · Every journey in sight</small></div>
   </div>
   <input id="gs" placeholder="Search (IMEI / ICCID / Bill)">
 
@@ -600,6 +657,17 @@
       <div><h2>Sim Service Providers</h2><p>Manage telecom &amp; M2M SIM providers</p></div>
       <button class="btn" type="button" onclick="openMasterModal('provider')">Create</button>
     </div>
+    <div class="panel" style="margin-bottom:16px;padding:16px">
+      <h3>SIM details upload</h3>
+      <p>Columns: ICCID, SIM1 Number, SIM2 Number, SIM1 Provider, SIM2 Provider (Airtel / BSNL / Vodafone)</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+        <select id="sim-src" style="max-width:180px"><option>Taisys</option><option>GrowSpace</option></select>
+        <input type="file" id="sim-file" accept=".xlsx,.xls,.csv" style="max-width:280px">
+        <button class="btn" type="button" id="sim-go">Upload</button>
+        <button class="btn ghost" type="button" id="sim-sample">Sample CSV</button>
+      </div>
+      <div class="msg" id="sim-msg" hidden></div>
+    </div>
     <div class="panel">
       <div class="tbl-bar">
         <div class="dt-btns"><button onclick="exportTable('prov-tbl','csv')">CSV</button><button onclick="exportTable('prov-tbl','excel')">Excel</button><button onclick="window.print()">Print</button></div>
@@ -840,9 +908,9 @@
       <div><label>Vahan ID / UID</label><input id="dev-uid" placeholder="UID"></div>
       <div><label>ICCID</label><input id="dev-iccid" placeholder="ICCID" inputmode="numeric"></div>
       <div><label>SIM Provider</label><input id="dev-provider" placeholder="e.g. Taisys / Airtel"></div>
-      <div><label>SIM 1 Provider</label><input id="dev-s1prov" placeholder="e.g. Airtel"></div>
+      <div><label>SIM 1 Provider</label><input id="dev-s1prov" list="sim-ops" placeholder="e.g. Airtel"></div>
       <div><label>SIM 1 Number</label><input id="dev-sim1" placeholder="SIM 1 number"></div>
-      <div><label>SIM 2 Provider</label><input id="dev-s2prov" placeholder="e.g. BSNL"></div>
+      <div><label>SIM 2 Provider</label><input id="dev-s2prov" list="sim-ops" placeholder="e.g. BSNL"></div>
       <div><label>SIM 2 Number</label><input id="dev-sim2" placeholder="SIM 2 number"></div>
       <div><label>Bill Number</label><input id="dev-bill" placeholder="Bill number"></div>
       <div><label>Purchase Date</label><input id="dev-date" type="date" required></div>
@@ -852,6 +920,7 @@
   </div>
 </div>
 
+<datalist id="sim-ops"><option>Airtel</option><option>BSNL</option><option>Vodafone</option></datalist>
 <div class="modal" id="edit-modal">
   <div class="modal-box">
     <div class="modal-head"><h3>Edit Device</h3><button class="x" data-close type="button">✕</button></div>
@@ -937,6 +1006,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
   const KEY = "gatiq_stock_v2";
   const SESSION_KEY = "gatiq_session";
@@ -987,6 +1057,7 @@
   const ALL_KEYS = PERMS.flatMap(g => g.items.map(i => i[0]));
   const TYPE_DEFAULT = { Admin: ALL_KEYS, User: ["pcb.view", "device.view", "sim.view"] };
   const can = k => !!me && (me.type === "Super Admin" || (me.perms || []).includes(k));
+  const isAdmin = () => !!me && (me.type === "Super Admin" || me.type === "Admin");
   const canAny = s => String(s).split("|").some(can);
 
   const $ = id => document.getElementById(id);
@@ -1042,7 +1113,15 @@
     const t = $("toast"); t.textContent = msg; t.className = "toast show" + (bad ? " bad" : "");
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
   }
+  function applySim(d, force){
+    const x = (db.simData || {})[clean(d.iccid).toUpperCase()]; if(!x) return false;
+    [["sim1","s1prov"],["sim2","s2prov"]].forEach(([n,p]) => {
+      if(x[n] && (force || !d[n])){ d[n] = x[n]; if(x[p]) d[p] = x[p]; }
+    });
+    d.provider = x.provider; return true;
+  }
   function save(){
+    db.devices.forEach(d => applySim(d));
     try{ localStorage.setItem(KEY, JSON.stringify(db)); return true; }
     catch(e){ toast("Storage full!", true); return false; }
   }
@@ -1269,7 +1348,7 @@
     const rows = db.orgs.filter(o => !q || [o.name, o.branch, o.projects].join(" ").toLowerCase().includes(q));
     $("org-body").innerHTML = rows.map((o, i) => `<tr>
       <td>${i+1}</td><td><b>${esc(o.name)}</b></td><td>${esc(o.branch)}</td><td>${esc(o.projects)}</td><td>${esc(o.contact || "-")}</td>
-      <td><button class="ic-btn dl" onclick="db.orgs.splice(${i},1);save();populateDropdowns();renderOrgs()">🗑</button></td>
+      <td>${isAdmin() ? `<button class="ic-btn dl" data-org="${esc(o.id)}" title="Delete">🗑</button>` : ""}</td>
     </tr>`).join("");
   }
 
@@ -1514,6 +1593,47 @@
     db.devices.push(r); log("Device created", r.imei || r.uid); save(); e.target.reset(); closeModal("dev-modal"); render(); toast("Device added");
   };
 
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-org]"); if(!b || !isAdmin()) return;
+    const i = db.orgs.findIndex(o => o.id === b.dataset.org);
+    if(i < 0 || !confirm("Delete " + db.orgs[i].name + " (" + db.orgs[i].branch + ")?")) return;
+    log("Organization deleted", db.orgs[i].name); db.orgs.splice(i,1); save(); populateDropdowns(); renderOrgs();
+  });
+  if(!db.providers.some(p => p.name.toLowerCase() === "growspace")) db.providers.push({ id: newId(), name: "GrowSpace", desc: "GrowSpace eSIM" });
+  const simOp = v => /airtel/i.test(v) ? "Airtel" : /bsnl/i.test(v) ? "BSNL" : /voda|^vi$/i.test(clean(v)) ? "Vodafone" : clean(v);
+  $("sim-go").onclick = async () => {
+    const f = $("sim-file").files[0]; if(!f){ toast("Choose a file", true); return; }
+    let rows;
+    try{
+      if(/\.csv$/i.test(f.name)) rows = (await f.text()).split(/\r?\n/).map(l => l.split(/[,;\t]/));
+      else {
+        const wb = XLSX.read(await f.arrayBuffer());
+        rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
+      }
+    }catch(err){ showMsg("sim-msg", "Could not read the file. Try a CSV.", false); return; }
+    const head = (rows.shift() || []).map(h => String(h).toLowerCase().replace(/[^a-z0-9]/g, ""));
+    const col = (...n) => head.findIndex(h => n.includes(h));
+    const c = { iccid: col("iccid"), sim1: col("sim1number","sim1","msisdn1"), sim2: col("sim2number","sim2","msisdn2"), s1prov: col("sim1provider"), s2prov: col("sim2provider") };
+    if(c.iccid < 0 || (c.sim1 < 0 && c.sim2 < 0)){ showMsg("sim-msg", "ICCID and SIM1 / SIM2 Number columns are required.", false); return; }
+    db.simData = db.simData || {};
+    let ok = 0, bad = 0, matched = 0;
+    rows.forEach(r => {
+      if(!r.some(v => clean(v))) return;
+      const raw = r[c.iccid], id = clean(raw).replace(/^'/, "").toUpperCase();
+      if(!/^[0-9]{18,22}[A-F]?$/.test(id) || (typeof raw === "number" && !Number.isSafeInteger(raw))){ bad++; return; }
+      const get = k => c[k] < 0 ? "" : clean(r[c[k]]).replace(/^'/, "");
+      db.simData[id] = { provider: $("sim-src").value, sim1: get("sim1"), sim2: get("sim2"), s1prov: simOp(get("s1prov")), s2prov: simOp(get("s2prov")) };
+      ok++;
+      db.devices.filter(d => clean(d.iccid).toUpperCase() === id).forEach(d => { applySim(d, true); matched++; });
+    });
+    log("SIM details upload", $("sim-src").value + ": " + ok + " rows"); save(); render();
+    showMsg("sim-msg", `${ok} SIM records saved, ${matched} devices updated, ${bad} rows rejected${bad ? " (keep the ICCID column in Text format in Excel)" : ""}.`, ok > 0);
+  };
+  $("sim-sample").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["ICCID,SIM1 Number,SIM2 Number,SIM1 Provider,SIM2 Provider\n8991102506560047941F,9000000001,9000000002,Airtel,BSNL\n"], { type: "text/csv" }));
+    a.download = "sim_details_sample.csv"; a.click();
+  };
   $("dev-bulk-file").onchange = () => {
     const f = $("dev-bulk-file").files[0]; if(!f) return;
     const rd = new FileReader();
