@@ -593,8 +593,9 @@
 
     <div class="panel">
       <h3>Quick Paste / Upload Data</h3>
-      <div class="hint">Format: <code>Model, IMEI, UID, ICCID, SIM Provider, SIM 1, SIM 2, Organization/Sell To, Bill Number, Date, Projects</code></div>
-      <textarea id="dev-bulk-text" style="min-height:80px" placeholder="GATIQ-140,356938035643809,TNOWTNA072415173786,8991102506560047941,Airtel,9000000001,9000000002,Brijlax Motors Pvt Ltd,BILL-101,2026-12-01,RJ Mines|RTO BR"></textarea>
+      <div class="hint">Format: <code>IMEI, UID, ICCID</code></div>
+      <textarea id="dev-bulk-text" style="min-height:80px" placeholder="356938035643809,TNOWTNA072415173786,8991102506560047941"></textarea>
+      <p>SIM numbers are filled automatically from SIM Details by ICCID.</p>
       <div class="msg" id="dev-bulk-msg" hidden></div>
     </div>
 
@@ -1019,10 +1020,13 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
   const KEY = "gatiq_stock_v2";
   const SESSION_KEY = "gatiq_session";
-  const SUPER = { id: "GATIQ140", pw: "AIS140", name: "Suraj Kumar" };
+  const SUPER = { id: "GATIQ140", name: "Suraj Kumar" };
 
   let db = {
     pcb: [], devices: [], cmds: [], acts: [], users: [], audit: [],
@@ -1134,8 +1138,7 @@
   }
   function save(){
     db.devices.forEach(d => applySim(d));
-    try{ localStorage.setItem(KEY, JSON.stringify(db)); return true; }
-    catch(e){ toast("Storage full!", true); return false; }
+    push(); return true;
   }
   const byModel = m => count(db.devices.filter(d => d.model === m));
   const devById = id => db.devices.find(d => d.id === id);
@@ -1144,11 +1147,6 @@
     return d.expiry < today() ? "expired" : "active";
   }
   const STATUS_LABEL = { active: "Active", inactive: "Inactive", expired: "Expired" };
-
-  async function hashes(pw){
-    let h = 5381; for(const c of "gatiq|" + pw) h = ((h << 5) + h + c.charCodeAt(0)) | 0;
-    return ["x:" + (h >>> 0).toString(16)];
-  }
 
   function login(u){
     me = u;
@@ -1163,23 +1161,17 @@
     log("Login", u.id); save(); applyNav(); populateDropdowns(); render(); show("dashboard");
   }
   function logout(){
-    me = null;
+    ready = false; unsubs.forEach(f => f());
     try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
-    document.body.classList.add("locked");
+    auth.signOut().finally(() => location.reload());
   }
-  function applyNav(){
-    document.querySelectorAll("[data-need]").forEach(el => { el.hidden = !canAny(el.dataset.need); });
-    document.querySelectorAll('.gq-admin,[data-go="bulk"]').forEach(el => { el.hidden = !isAdmin(); });
-  }
-  $("lg-form").onsubmit = async e => {
+  $("lg-form").onsubmit = e => {
     e.preventDefault();
-    const id = clean($("lg-id").value), pw = $("lg-pw").value;
-    if(id.toLowerCase() === SUPER.id.toLowerCase() && pw === SUPER.pw){
-      login({ id: SUPER.id, name: SUPER.name, type: "Super Admin", perms: [] }); return;
-    }
-    const u = db.users.find(x => x.id.toLowerCase() === id.toLowerCase());
-    if(u && (await hashes(pw)).includes(u.pw)){ login(u); return; }
-    const er = $("lg-err"); er.hidden = false; er.textContent = "Wrong User ID or Password.";
+    $("lg-err").hidden = true;
+    auth.signInWithEmailAndPassword(mail(clean($("lg-id").value)), $("lg-pw").value).catch(err => {
+      $("lg-err").textContent = err.code === "auth/network-request-failed" ? "No internet connection" : "Wrong User ID or password";
+      $("lg-err").hidden = false;
+    });
   };
   $("logout").onclick = logout;
 
@@ -1680,7 +1672,14 @@
     if(!rows.length){ toast("Nothing to upload", true); return; }
     let head = rows[0].map(norm);
     if(head.some(h => ["imei","uid","vahanid","vahaniduid","iccid"].includes(h))) rows.shift();
-    else head = ["model","imei","uid","iccid","simprovider","sim1","sim2","organization","billnumber","date","projects"];
+    else {
+      rows.forEach((r, n) => {
+        const out = ["", "", ""];
+        r.map(x => clean(x).replace(/^'/, "")).filter(Boolean).forEach(x => { out[/^\d{15}$/.test(x) ? 0 : /^89\d{16,20}F?$/i.test(x) ? 2 : 1] = x; });
+        rows[n] = out;
+      });
+      head = ["imei","uid","iccid"];
+    }
     const mapId = Array.from({length: 32}, () => Math.floor(Math.random()*16).toString(16)).join("");
     let ok = 0, fail = 0, sims = 0;
     rows.forEach(r => {
@@ -1696,7 +1695,6 @@
       else {
         d = { id: newId(), model: v.model || "GATIQ-140", imei: v.imei, uid: v.uid, iccid: v.iccid, provider: "Taisys", sim1: "", sim2: "",
           sellTo: v.sellTo || "SM GATIQ Pvt Ltd", bill: v.bill, date: normDate(v.dt) || today(), projects: v.projects || "AIS140", mappingId: mapId, expiry: "", actDate: "" };
-        ["sim1","sim2"].forEach(k => { const i = head.indexOf(k); if(i >= 0) d[k] = clean(r[i]); });
         db.devices.push(d);
       }
       if(applySim(d, true)) sims++;
@@ -1710,7 +1708,7 @@
   };
   $("dev-bulk-sample").onclick = () => {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["Model,IMEI,UID,ICCID,SIM Provider,SIM 1,SIM 2,Organization,Bill Number,Date,Projects\nGATIQ-140,356938035643809,TNOWTNA072415173786,8991102506560047941,Airtel,9000000001,9000000002,Brijlax Motors Pvt Ltd,BILL-101,2026-12-01,RJ Mines|RTO BR\n"], { type: "text/csv" }));
+    a.href = URL.createObjectURL(new Blob(["IMEI,UID,ICCID\n356938035643809,TNOWTNA072415173786,8991102506560047941\n"], { type: "text/csv" }));
     a.download = "device_import_template.csv"; a.click();
   };
 
@@ -1816,18 +1814,20 @@
   }
   function renderUsers(){
     const rows = [{ id: SUPER.id, name: SUPER.name, type: "Super Admin", perms: ALL_KEYS, sys: true }].concat(db.users);
-    $("user-body").innerHTML = rows.map((u, n) => `<tr><td>${n+1}</td><td>${esc(u.name)}</td><td class="mono">${esc(u.id)}</td><td><span class="badge ${u.type==="Super Admin"?"t-super":"t-admin"}">${esc(u.type)}</span></td><td>${u.type==="Super Admin"?"Full Access":(u.perms||[]).length+" rights"}</td><td>${u.sys?"-":`<button class="btn sm del" onclick="db.users.splice(${n-1},1);save();renderUsers()">Delete</button>`}</td></tr>`).join("");
+    $("user-body").innerHTML = rows.map((u, n) => `<tr><td>${n+1}</td><td>${esc(u.name)}</td><td class="mono">${esc(u.id)}</td><td><span class="badge ${u.type==="Super Admin"?"t-super":"t-admin"}">${esc(u.type)}</span></td><td>${u.type==="Super Admin"?"Full Access":(u.perms||[]).length+" rights"}</td><td>${u.sys?"-":`<button class="btn sm del" data-udel="${esc(u.uid)}">Delete</button>`}</td></tr>`).join("");
   }
   $("user-form").onsubmit = async e => {
     e.preventDefault();
     const name = clean($("u-name").value), id = clean($("u-id").value), pw = $("u-pw").value, type = $("u-type").value;
     const perms = Array.from(document.querySelectorAll("#perm-box input:checked")).map(i => i.value);
-    db.users.push({ id, name, type, perms, pw: (await hashes(pw))[0] });
-    save(); e.target.reset(); buildPerms(ALL_KEYS); renderUsers(); toast("User created");
+    const form = e.target;
+    if(!(await createUser(name, id, pw, type, perms))) return;
+    form.reset(); buildPerms(ALL_KEYS); renderUsers(); toast("User created");
   };
 
   document.addEventListener("click", e => {
     const t = e.target;
+    const ud = t.closest("[data-udel]"); if(ud){ removeUser(ud.dataset.udel); return; }
     const nav = t.closest("nav button[data-page]"); if(nav){ show(nav.dataset.page); return; }
     const go = t.closest("[data-go]"); if(go){ document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open")); show(go.dataset.go); return; }
     const sc = t.closest("[data-sfilter-card]"); if(sc){ simFilter = sc.dataset.sfilterCard; renderSim(); return; }
@@ -1883,15 +1883,118 @@
   $("sim-search").oninput = renderSim;
   $("tb-org-filter").onchange = renderDevices;
 
+  /* ===== FIREBASE CLOUD SYNC ===== */
+  const FB = firebase.initializeApp({ apiKey: "AIzaSyDbuq0NKOYWBHgDEBizV_CyxXsmblrwfU4", authDomain: "sm-gatiq.firebaseapp.com", projectId: "sm-gatiq",
+    storageBucket: "sm-gatiq.firebasestorage.app", messagingSenderId: "216046396306", appId: "1:216046396306:web:2ece25e6b3b2473004174b" });
+  const auth = firebase.auth(), fs = firebase.firestore();
+  const mail = id => id.toLowerCase() + "@sm-gatiq.app";
+  const IS_APP = /[?&]app=1/.test(location.search) || matchMedia("(display-mode: standalone)").matches;
+  let remote = {}, ready = false, unsubs = [], renderTimer;
+  const items = kind => fs.collection("data").doc(kind).collection("items");
+  const isMap = kind => kind === "simData";
+  const kinds = () => Object.keys(db).filter(k => k !== "users");
+  const fail = e => toast("Cloud error: " + (e.code || e.message), true);
+
+  function entries(kind){
+    const v = db[kind];
+    if(isMap(kind)) return Object.entries(v || {}).map(([k, x]) => [k, { j: JSON.stringify(x), o: 0 }]);
+    if(!Array.isArray(v)) return [["value", { j: JSON.stringify(v), o: 0 }]];
+    let prev = null;
+    return v.map((x, i) => {
+      if(x._o == null){
+        const next = v.slice(i + 1).find(y => y._o != null);
+        x._o = prev == null ? (next ? next._o - 1 : i) : (next ? (prev + next._o) / 2 : prev + 1);
+      }
+      prev = x._o;
+      if(!x.id && !x._k) x._k = newId();
+      return [encodeURIComponent(x.id || x._k), { j: JSON.stringify(x), o: x._o }];
+    });
+  }
+  function push(){
+    if(!ready) return;
+    const ops = [];
+    kinds().forEach(kind => {
+      const old = remote[kind] || {}, now = {};
+      entries(kind).forEach(([k, doc]) => { now[k] = doc.j; if(old[k] !== doc.j) ops.push(b => b.set(items(kind).doc(k), doc)); });
+      Object.keys(old).forEach(k => { if(!(k in now)) ops.push(b => b.delete(items(kind).doc(k))); });
+      remote[kind] = now;
+    });
+    for(let i = 0; i < ops.length; i += 400){
+      const b = fs.batch(); ops.slice(i, i + 400).forEach(f => f(b)); b.commit().catch(fail);
+    }
+  }
+  function apply(kind, snap){
+    const docs = snap.docs.map(d => [d.id, d.data()]).sort((a, b) => a[1].o - b[1].o);
+    remote[kind] = Object.fromEntries(docs.map(([k, d]) => [k, d.j]));
+    if(isMap(kind)) db[kind] = Object.fromEntries(docs.map(([k, d]) => [k, JSON.parse(d.j)]));
+    else if(Array.isArray(db[kind])) db[kind] = docs.map(([k, d]) => JSON.parse(d.j));
+    else if(docs.length) db[kind] = JSON.parse(docs[0][1].j);
+  }
+  function refresh(){
+    clearTimeout(renderTimer);
+    renderTimer = setTimeout(() => { if(!ready || !me) return; populateDropdowns(); render(); if(page === "sim-details") renderSimDetails(); }, 150);
+  }
+  function listen(ref, onData){
+    return new Promise((res, rej) => { unsubs.push(ref.onSnapshot(s => { onData(s); res(); refresh(); }, e => { rej(e); fail(e); })); });
+  }
+
+  async function startSession(fu){
+    const sup = fu.email === mail(SUPER.id);
+    let profile = { id: SUPER.id, name: SUPER.name, type: "Super Admin", perms: [] };
+    if(!sup){
+      const doc = await fs.collection("users").doc(fu.uid).get();
+      if(!doc.exists || doc.data().active === false) throw new Error("This account is disabled");
+      profile = Object.assign({ uid: fu.uid }, doc.data());
+    }
+    const local = {}; kinds().forEach(k => local[k] = db[k]);
+    const hadLocal = !!localStorage.getItem(KEY);
+    await Promise.all(kinds().map(k => listen(items(k), s => apply(k, s))).concat(
+      listen(fs.collection("users"), s => {
+        db.users = s.docs.map(d => Object.assign({ uid: d.id }, d.data())).filter(u => u.active !== false);
+        const mine = s.docs.find(d => d.id === fu.uid);
+        if(!sup && ready && (!mine || mine.data().active === false)) logout();
+      })));
+    const empty = kinds().every(k => !Object.keys(remote[k]).length);
+    ready = true;
+    if(empty && sup){
+      /* first run: upload what this browser already has; demo rows are not uploaded */
+      kinds().forEach(k => { if(hadLocal || k === "providers" || k === "models" || k === "manufacturers" || !Array.isArray(local[k])) db[k] = local[k]; });
+      if(!db.providers.some(p => p.name.toLowerCase() === "growspace")) db.providers.push({ id: newId(), name: "GrowSpace", desc: "GrowSpace eSIM" });
+      push();
+    }
+    login(profile); populateDropdowns();
+    if(IS_APP){ const b = document.querySelector('nav [data-page="users"]'); if(b) b.remove(); }
+  }
+  auth.onAuthStateChanged(fu => {
+    if(!fu || ready) return;
+    startSession(fu).catch(e => {
+      unsubs.forEach(f => f()); unsubs = [];
+      $("lg-err").textContent = e.code || e.message; $("lg-err").hidden = false; auth.signOut();
+    });
+  });
+
+  async function createUser(name, id, pw, type, perms){
+    if(!/^[A-Za-z0-9._-]+$/.test(id)) return toast("User ID: use letters, numbers, . _ - only", true), false;
+    if(pw.length < 6) return toast("Password needs at least 6 characters", true), false;
+    if(mail(id) === mail(SUPER.id) || db.users.some(u => u.id.toLowerCase() === id.toLowerCase())) return toast("User ID already exists", true), false;
+    const sec = firebase.apps.find(a => a.name === "sec") || firebase.initializeApp(FB.options, "sec");
+    try{
+      await sec.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
+      const c = await sec.auth().createUserWithEmailAndPassword(mail(id), pw);
+      await fs.collection("users").doc(c.user.uid).set({ id, name, type, perms, active: true });
+      await sec.auth().signOut();
+      return true;
+    }catch(e){
+      toast(e.code === "auth/email-already-in-use" ? "This ID exists in Firebase Authentication. Delete it there first." : "Could not create user: " + e.code, true);
+      return false;
+    }
+  }
+  function removeUser(uid){
+    if(confirm("Disable this user?")) fs.collection("users").doc(uid).update({ active: false }).catch(fail);
+  }
+
   $("pcb-date").value = today(); $("dev-date").value = today();
   load(); buildPerms(ALL_KEYS);
-  try{
-    const sid = sessionStorage.getItem(SESSION_KEY);
-    if(sid){
-      if(sid.toLowerCase() === SUPER.id.toLowerCase()) login({ id: SUPER.id, name: SUPER.name, type: "Super Admin", perms: [] });
-      else { const u = db.users.find(x => x.id === sid); if(u) login(u); }
-    }
-  }catch(e){}
 </script>
 </body>
 </html>
